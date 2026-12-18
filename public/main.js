@@ -314,3 +314,11 @@ addEventListener('load', () => ScrollTrigger.refresh());
     });
   });
 })();
+
+/* ---------- agenda : masque les soirées passées ---------- */
+(function(){
+  const list=document.querySelector('.ev-list'); if(!list) return;
+  const t=new Date(); const today=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+  list.querySelectorAll('.ev[data-date]').forEach(li=>{const d=li.dataset.date; if(d<today) li.remove(); else if(d===today) li.classList.add('is-today');});
+  if(!list.children.length){list.hidden=true; const e=document.querySelector('.ev-empty'); if(e) e.hidden=false;}
+})();

@@ -728,11 +728,46 @@ def page_contact():
 ''' + TAIL
     write(p, body)
 
+SOIREES = [('2026-12-18', '21h00'), ('2027-02-05', ''), ('2027-03-13', ''), ('2027-05-22', '')]
+JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
+def agenda():
+    import datetime
+    items, evs = [], []
+    for iso, h in SOIREES:
+        d = datetime.date.fromisoformat(iso)
+        url = f'https://swinglyon.fr/soirees/origin-swing-{iso}/'
+        items.append(f'''<li class="ev rv-up" data-date="{iso}">
+  <p class="ev-date"><b>{d.day:02d}</b><span>{['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][d.month - 1]}</span><small>{d.year}</small></p>
+  <div class="ev-body"><p class="ev-day">{JOURS[d.weekday()].capitalize()} {d.day} {MONTHS[d.month - 1]}{' · dès ' + h if h else ''}</p>
+  <h3 class="ev-t">Soirée West Coast Swing</h3>
+  <p class="ev-meta"><span>Origin Swing, Saint-Priest</span><span>5 €</span><span>Ouvert à tous</span></p></div>
+  <a class="ev-go" href="{url}" target="_blank" rel="noopener">Détails <i>→</i></a>
+</li>''')
+        evs.append({"@type": "DanceEvent", "name": "Soirée West Coast Swing Origin Swing", "startDate": iso + ('T' + h.replace('h', ':') if h else ''), "eventStatus": "https://schema.org/EventScheduled", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+                    "location": {"@type": "Place", "name": "Origin Swing", "address": {"@type": "PostalAddress", "streetAddress": "4 rue des Alouettes", "postalCode": "69800", "addressLocality": "Saint-Priest", "addressCountry": "FR"}},
+                    "offers": {"@type": "Offer", "price": "5", "priceCurrency": "EUR", "url": url}, "organizer": {"@id": "https://originswing.fr/#ecole"}, "url": url})
+    html_ = f'''<section class="sec agenda" id="agenda">
+  <div class="wrap">
+    <header class="sec-hd sec-hd-row">
+      <div>{{{{LAB:Agenda}}}}<h2 class="t-title rv">PROCHAINES SOIREES</h2><p class="t-sub rv">on se voit sur la piste</p></div>
+      <a class="link rv" href="https://swinglyon.fr/ecoles/origin-swing/" target="_blank" rel="noopener">Toutes nos dates sur Swing Lyon <i>→</i></a>
+    </header>
+    <ol class="ev-list">
+{''.join(items)}
+    </ol>
+    <p class="ev-empty" hidden>Les prochaines dates arrivent bientôt. Retrouve-les sur <a href="https://swinglyon.fr/ecoles/origin-swing/" target="_blank" rel="noopener">Swing Lyon</a>.</p>
+  </div>
+</section>
+'''
+    return html_, evs
+
 def page_events():
     p = 'evenements/'
-    ldj = ld({"@context": "https://schema.org", "@graph": [BUSINESS, bc_ld([('Soirées & stages', p)])]})
+    ag, evs = agenda()
+    ldj = ld({"@context": "https://schema.org", "@graph": [BUSINESS, bc_ld([('Soirées & stages', p)])] + evs})
     body = head('Soirées et stages de danse swing à Lyon | Origin Swing', "Soirées West Coast Swing et Lindy Hop, stages, workshops et portes ouvertes à Saint-Priest, près de Lyon : l'agenda des événements Origin Swing.", p, '', ldj) + phero(
         'Soirées et stages de danse swing', 'ON DANSE', 'en soirée', [('Soirées & stages', '')], "Après les cours, on danse. Plusieurs fois par an, Origin Swing organise des soirées, des stages et des portes ouvertes, ouverts à tous, élèves ou non.") + f'''
+{ag}
 <section class="sec where">
   <div class="wrap">
     <ol class="where-list where-4">

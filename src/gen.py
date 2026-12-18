@@ -87,7 +87,7 @@ def head(title, desc, path, R, ldj='', og=None, cls='page-prose'):
 <meta property="og:image" content="{ogi}">
 <meta property="og:locale" content="fr_FR">
 <link rel="icon" href="{{{{R}}}}img/os-embleme-imbrique-bleu.svg" type="image/svg+xml">
-<link rel="preload" href="{{{{R}}}}fonts/laomn-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{{{R}}}}fonts/titre-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{{{R}}}}fonts/roboto-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{{{R}}}}style.css">
 {f'<script type="application/ld+json">{ldj}</script>' if ldj else ''}

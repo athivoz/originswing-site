@@ -1,5 +1,5 @@
-@font-face{font-family:"Lao";src:url(fonts/laomn-bold.woff2) format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:"Snell";src:url(fonts/snell-bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Lao";src:url(fonts/titre-bold.woff2) format("woff2");font-weight:700;font-display:swap;size-adjust:94%}
+@font-face{font-family:"Snell";src:url(fonts/script.woff2) format("woff2");font-weight:700;font-display:swap;size-adjust:108%}
 @font-face{font-family:"Roboto";src:url(fonts/roboto-light.woff2) format("woff2");font-weight:300;font-display:swap}
 @font-face{font-family:"Roboto";src:url(fonts/roboto-regular.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Roboto";src:url(fonts/roboto-medium.woff2) format("woff2");font-weight:500;font-display:swap}

@@ -586,3 +586,51 @@ body:has(#hd.hide) .art-side{top:24px}
 .ev.is-today .ev-day::before{content:"Ce soir · ";color:#c2410c;font-weight:700}
 .ev-empty{padding:30px 0;font-size:17px}.ev-empty a{text-decoration:underline}
 @media(max-width:700px){.ev{grid-template-columns:76px 1fr;gap:16px;padding:20px 0}.ev-date{width:76px;height:76px}.ev-date b{font-size:26px}.ev-date span{font-size:11px}.ev-date small{display:none}.ev-go{grid-column:2;justify-self:start;padding:10px 18px}.ev-meta{font-size:14px}.ev-meta span+span::before{margin-right:10px}.ev-meta{gap:4px 10px}}
+/* v18 : agenda soirées, version affiche */
+.evf-wrap{margin-top:10px}
+.evf{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);background:var(--blue);color:var(--beige);border-radius:28px;overflow:hidden;min-height:560px}
+.evf[hidden]{display:none}
+.evf-media{position:relative;overflow:hidden}
+.evf-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.evf-media::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(29,84,160,0) 55%,rgba(29,84,160,.85));pointer-events:none}
+.evf-badge{position:absolute;left:24px;top:24px;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;width:96px;height:96px;border-radius:50%;background:var(--beige);color:var(--blue);font-size:13px;letter-spacing:.12em;text-transform:uppercase;line-height:1}
+.evf-badge b{font-family:"Cinzel",serif;font-size:36px;letter-spacing:0;margin-bottom:3px}
+.evf-body{padding:clamp(28px,4vw,60px);display:flex;flex-direction:column;justify-content:center}
+.evf-lab{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.16em;text-transform:uppercase}
+.evf-lab svg{height:14px;width:auto}
+.evf-lab svg path{fill:currentColor}
+.evf-when{display:inline-flex;align-self:flex-start;align-items:center;gap:10px;margin-top:22px;padding:8px 16px;border-radius:40px;background:rgba(248,239,218,.14);font-size:14px;letter-spacing:.06em}
+.evf-when.is-live{background:#FF8D4E;color:#66341D;font-weight:700}
+.evf-when.is-live::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.2}}
+.evf-t{font-family:"Cinzel",serif;font-weight:700;font-size:clamp(34px,4.6vw,68px);line-height:1;margin-top:18px}
+.evf-sub{font-family:"Snell",cursive;font-weight:700;text-transform:lowercase;font-size:clamp(26px,2.6vw,38px);line-height:1.2;margin-top:6px;opacity:.9}
+.evf-info{display:grid;grid-template-columns:1fr 1fr;gap:18px 28px;margin:34px 0 36px;padding-top:28px;border-top:1px solid rgba(248,239,218,.3)}
+.evf-info dt{font-size:12px;letter-spacing:.16em;text-transform:uppercase;opacity:.65;margin-bottom:6px}
+.evf-info dd{font-size:17px;line-height:1.35}
+.evf-cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn-line-beige{border:1px solid var(--beige);color:var(--beige)}
+.btn-line-beige:hover{background:var(--beige);color:var(--blue)}
+.evc-h{font-size:13px;letter-spacing:.16em;text-transform:uppercase;margin:64px 0 22px}
+.evc-list{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.evc[hidden]{display:none}
+.evc a{display:flex;flex-direction:column;height:100%;background:var(--bg);color:var(--fg);border-radius:22px;overflow:hidden;transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
+.evc a:hover{transform:translateY(-6px);box-shadow:0 24px 50px -24px rgba(29,84,160,.45)}
+.evc-img{position:relative;aspect-ratio:4/3;overflow:hidden}
+.evc-img img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+.evc a:hover .evc-img img{transform:scale(1.06)}
+.evc-date{position:absolute;left:16px;top:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:78px;height:78px;border-radius:50%;background:var(--bg);color:var(--fg);font-size:11px;letter-spacing:.12em;text-transform:uppercase;line-height:1}
+.evc-date b{font-family:"Cinzel",serif;font-size:28px;letter-spacing:0;margin-bottom:2px}
+.evc-date small{font-size:10px;opacity:.7;margin-top:2px}
+.evc-body{padding:22px 24px 24px;display:flex;flex-direction:column;flex:1}
+.evc-day{font-size:13px;letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+.evc-t{font-family:"Cinzel",serif;font-weight:700;font-size:24px;line-height:1.1;text-transform:uppercase;margin-top:8px}
+.evc-meta{font-size:15px;margin-top:8px}
+.evc-go{margin-top:auto;padding-top:18px;font-size:14px;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
+.evc-go i{display:inline-block;transition:transform .3s}
+.evc a:hover .evc-go i{transform:translateX(5px)}
+@media(max-width:1000px){.evc-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.evf{grid-template-columns:1fr;min-height:0}.evf-media{aspect-ratio:4/3}.evf-media::after{background:linear-gradient(180deg,rgba(29,84,160,0) 60%,rgba(29,84,160,.9))}.evf-info{grid-template-columns:1fr;gap:14px}.evf-cta .btn{width:100%;justify-content:center}}
+@media(max-width:600px){.evc-list{grid-template-columns:1fr}.evf{border-radius:20px}.evf-badge{width:76px;height:76px;left:16px;top:16px}.evf-badge b{font-size:28px}}
+.evf-cta .btn i,.evc-go i{font-style:normal;margin-left:8px}
+.evf-cta .btn-beige:hover{color:var(--blue)}

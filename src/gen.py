@@ -732,18 +732,42 @@ SOIREES = [('2026-12-18', '21h00'), ('2027-02-05', ''), ('2027-03-13', ''), ('20
 JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
 def agenda():
     import datetime
-    items, evs = [], []
-    for iso, h in SOIREES:
+    MO = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.']
+    VIDS = ['v-s3', 'v-s1', 'v-s4', 'v-s5', 'v-s2']
+    DUOS = [('#E0EB71', '#083C15'), ('#F6D0AC', '#5E1B2C'), ('#FF8D4E', '#66341D'), ('#DBF0DF', '#183229')]
+    feats, cards, evs = [], [], []
+    for i, (iso, h) in enumerate(SOIREES):
         d = datetime.date.fromisoformat(iso)
         url = f'https://swinglyon.fr/soirees/origin-swing-{iso}/'
-        items.append(f'''<li class="ev rv-up" data-date="{iso}">
-  <p class="ev-date"><b>{d.day:02d}</b><span>{['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][d.month - 1]}</span><small>{d.year}</small></p>
-  <div class="ev-body"><p class="ev-day">{JOURS[d.weekday()].capitalize()} {d.day} {MONTHS[d.month - 1]}{' · dès ' + h if h else ''}</p>
-  <h3 class="ev-t">Soirée West Coast Swing</h3>
-  <p class="ev-meta"><span>Origin Swing, Saint-Priest</span><span>5 €</span><span>Ouvert à tous</span></p></div>
-  <a class="ev-go" href="{url}" target="_blank" rel="noopener">Détails <i>→</i></a>
+        jour = f"{JOURS[d.weekday()].capitalize()} {d.day} {MONTHS[d.month - 1]} {d.year}"
+        heure = 'dès ' + h if h else 'horaire à venir'
+        v = VIDS[i % len(VIDS)]
+        hid = '' if i == 0 else ' hidden'
+        feats.append(f'''<article class="evf" data-date="{iso}" data-h="{h}"{hid}>
+  <div class="evf-media"><video src="{{{{R}}}}media/{v}.mp4" poster="{{{{R}}}}media/{v}.jpg" autoplay muted loop playsinline aria-hidden="true"></video><span class="evf-badge"><b>{d.day:02d}</b>{MO[d.month - 1]}</span></div>
+  <div class="evf-body">
+    <p class="evf-lab">{{{{PL}}}}<span>Prochaine soirée</span>{{{{PR}}}}</p>
+    <p class="evf-when" data-when>{jour}</p>
+    <h3 class="evf-t">SOIREE WEST COAST SWING</h3>
+    <p class="evf-sub">on danse jusqu'au bout de la nuit</p>
+    <dl class="evf-info">
+      <div><dt>Date</dt><dd>{jour}</dd></div>
+      <div><dt>Horaire</dt><dd>{heure}</dd></div>
+      <div><dt>Entrée</dt><dd>5 €, ouvert à tous</dd></div>
+      <div><dt>Lieu</dt><dd>4 rue des Alouettes, Saint-Priest</dd></div>
+    </dl>
+    <div class="evf-cta"><a class="btn btn-beige" href="{url}" target="_blank" rel="noopener">Voir la soirée <i>→</i></a><button class="btn btn-line-beige" type="button" data-ics>+ Ajouter à mon agenda</button></div>
+  </div>
+</article>''')
+        bg, fg = DUOS[i % len(DUOS)]
+        cards.append(f'''<li class="evc rv-up" data-date="{iso}" style="--bg:{bg};--fg:{fg}"{' hidden' if i == 0 else ''}>
+  <a href="{url}" target="_blank" rel="noopener">
+    <div class="evc-img"><img src="{{{{R}}}}media/{v}.jpg" alt="Soirée West Coast Swing chez Origin Swing" loading="lazy"><span class="evc-date"><b>{d.day:02d}</b>{MO[d.month - 1]}<small>{d.year}</small></span></div>
+    <div class="evc-body"><p class="evc-day">{JOURS[d.weekday()].capitalize()} · {heure}</p><h3 class="evc-t">SOIREE WEST COAST SWING</h3><p class="evc-meta">5 € · Saint-Priest</p><span class="evc-go">Détails <i>→</i></span></div>
+  </a>
 </li>''')
         evs.append({"@type": "DanceEvent", "name": "Soirée West Coast Swing Origin Swing", "startDate": iso + ('T' + h.replace('h', ':') if h else ''), "eventStatus": "https://schema.org/EventScheduled", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+                    "image": f"https://originswing.fr/media/{v}.jpg",
                     "location": {"@type": "Place", "name": "Origin Swing", "address": {"@type": "PostalAddress", "streetAddress": "4 rue des Alouettes", "postalCode": "69800", "addressLocality": "Saint-Priest", "addressCountry": "FR"}},
                     "offers": {"@type": "Offer", "price": "5", "priceCurrency": "EUR", "url": url}, "organizer": {"@id": "https://originswing.fr/#ecole"}, "url": url})
     html_ = f'''<section class="sec agenda" id="agenda">
@@ -752,8 +776,12 @@ def agenda():
       <div>{{{{LAB:Agenda}}}}<h2 class="t-title rv">PROCHAINES SOIREES</h2><p class="t-sub rv">on se voit sur la piste</p></div>
       <a class="link rv" href="https://swinglyon.fr/ecoles/origin-swing/" target="_blank" rel="noopener">Toutes nos dates sur Swing Lyon <i>→</i></a>
     </header>
-    <ol class="ev-list">
-{''.join(items)}
+    <div class="evf-wrap rv-up">
+{''.join(feats)}
+    </div>
+    <h3 class="evc-h">Les dates suivantes</h3>
+    <ol class="evc-list">
+{''.join(cards)}
     </ol>
     <p class="ev-empty" hidden>Les prochaines dates arrivent bientôt. Retrouve-les sur <a href="https://swinglyon.fr/ecoles/origin-swing/" target="_blank" rel="noopener">Swing Lyon</a>.</p>
   </div>

@@ -3,6 +3,9 @@ import os, re, shutil, json
 SRC = '/home/user/os-v5/'; DST = '/home/user/originswing-site/public/'
 SKIP = {'build.py', 'gen.py', 'deploy.py', 'pages.json', 'index.src.html', 'wcs.src.html', 'partials_header.html', 'partials_footer.html'}
 
+import hashlib
+ASSET_V = hashlib.md5(open(SRC + 'style.css', 'rb').read() + open(SRC + 'main.js', 'rb').read()).hexdigest()[:8]
+
 def polish(h, rel):
     """Finitions communes : icônes, couleur de thème, chargement différé des images, vidéo d'accueil mobile."""
     R = '../' * rel.count('/')
@@ -23,6 +26,8 @@ def polish(h, rel):
     h = h.replace('<video src="media/hero.mp4" poster="media/hero.jpg" autoplay muted loop playsinline></video>',
                   '<video poster="media/hero.jpg" autoplay muted loop playsinline><source src="media/hero-m.mp4" type="video/mp4" media="(max-width: 760px)"><source src="media/hero.mp4" type="video/mp4"></video>')
     h = re.sub(r'<p class="lvl-when">(.*?)</p>', lambda m: '<p class="lvl-when">' + re.sub(r'(\w+) &amp; (\w+)', r'\1&nbsp;&amp;&nbsp;\2', m.group(1)) + '</p>', h)
+    h = re.sub(r'(href="(?:\.\./)*style\.css)"', r'\1?v=' + ASSET_V + '"', h)
+    h = re.sub(r'(src="(?:\.\./)*main\.js)"', r'\1?v=' + ASSET_V + '"', h)
     return h
 
 if os.path.exists(DST): shutil.rmtree(DST)

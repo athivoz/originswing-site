@@ -322,3 +322,23 @@ addEventListener('load', () => ScrollTrigger.refresh());
   list.querySelectorAll('.ev[data-date]').forEach(li=>{const d=li.dataset.date; if(d<today) li.remove(); else if(d===today) li.classList.add('is-today');});
   if(!list.children.length){list.hidden=true; const e=document.querySelector('.ev-empty'); if(e) e.hidden=false;}
 })();
+
+/* ---------- agenda : prochaine soirée à la une, dates passées masquées ---------- */
+(function(){
+  const box=document.querySelector('.agenda'); if(!box) return;
+  const t=new Date(), pad=n=>String(n).padStart(2,'0');
+  const today=t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate());
+  box.querySelectorAll('[data-date]').forEach(el=>{if(el.dataset.date<today) el.remove();});
+  const feats=[...box.querySelectorAll('.evf')], cards=[...box.querySelectorAll('.evc')];
+  if(!feats.length){box.querySelector('.evf-wrap')?.remove();box.querySelector('.evc-h')?.remove();const e=box.querySelector('.ev-empty');if(e)e.hidden=false;return;}
+  const f=feats[0]; feats.forEach(x=>x.hidden=x!==f);
+  cards.forEach(c=>c.hidden=c.dataset.date===f.dataset.date);
+  if(!cards.some(c=>!c.hidden)) box.querySelector('.evc-h')?.remove();
+  const w=f.querySelector('[data-when]'), d=new Date(f.dataset.date+'T00:00:00'), days=Math.round((d-new Date(today+'T00:00:00'))/864e5);
+  if(w){ if(days===0){w.textContent="C'est ce soir !";w.classList.add('is-live');} else if(days===1) w.textContent='Demain soir'; else w.textContent='Dans '+days+' jours'; }
+  f.querySelector('[data-ics]')?.addEventListener('click',()=>{
+    const ds=f.dataset.date.replace(/-/g,''), h=(f.dataset.h||'21h00').replace('h','')+'00';
+    const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Origin Swing//FR','BEGIN:VEVENT','UID:soiree-'+ds+'@originswing.fr','DTSTAMP:'+ds+'T000000','DTSTART;TZID=Europe/Paris:'+ds+'T'+h,'DURATION:PT4H','SUMMARY:Soirée West Coast Swing · Origin Swing','LOCATION:Origin Swing, 4 rue des Alouettes, 69800 Saint-Priest','URL:https://swinglyon.fr/soirees/origin-swing-'+f.dataset.date+'/','END:VEVENT','END:VCALENDAR'].join('\r\n');
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})); a.download='soiree-origin-swing-'+f.dataset.date+'.ics'; a.click();
+  });
+})();

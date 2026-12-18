@@ -1,9 +1,8 @@
 // Worker « originswing-contact » : reçoit le formulaire de contact du site
-// et l'envoie par mail (binding send_email « EMAIL », destination vérifiée).
+// et l'envoie par mail (binding send_email « EMAIL » ; destinataire dans la variable « TO » du Worker).
 import { EmailMessage } from "cloudflare:email";
 
 const FROM = "formulaire@originswing.fr";
-const TO = "destinataire@exemple.fr";
 const ORIGINS = ["https://originswing.fr", "https://www.originswing.fr", "https://originswing.pages.dev"];
 const SUJETS = {
   cours: "Renseignements sur les cours",
@@ -62,7 +61,7 @@ export default {
     const sujet = `[Site] ${SUJETS[type]} · ${nom}`;
     const raw = [
       `From: "Site Origin Swing" <${FROM}>`,
-      `To: <${TO}>`,
+      `To: <${env.TO}>`,
       `Reply-To: "${nom.replace(/"/g, "")}" <${email}>`,
       `Subject: =?UTF-8?B?${b64(sujet)}?=`,
       `Message-ID: <${crypto.randomUUID()}@originswing.fr>`,
@@ -75,7 +74,7 @@ export default {
     ].join("\r\n");
 
     try {
-      await env.EMAIL.send(new EmailMessage(FROM, TO, raw));
+      await env.EMAIL.send(new EmailMessage(FROM, env.TO, raw));
       return json({ ok: true });
     } catch (e) {
       return json({ ok: false, error: "L'envoi a échoué, écris-nous à contact@originswing.fr." }, 500);

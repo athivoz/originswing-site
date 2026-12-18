@@ -6,10 +6,9 @@
   Cache-Control: public, max-age=2592000
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
+  Content-Type: font/woff2
 /img/*
   Cache-Control: public, max-age=2592000
-/fonts/*
-  Content-Type: font/woff2
 /media/d-boogie.mp4
   Content-Type: video/mp4
 /media/d-lindy.mp4
@@ -17,6 +16,8 @@
 /media/d-solo.mp4
   Content-Type: video/mp4
 /media/d-wcs.mp4
+  Content-Type: video/mp4
+/media/hero-m.mp4
   Content-Type: video/mp4
 /media/hero.mp4
   Content-Type: video/mp4

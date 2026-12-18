@@ -2,6 +2,29 @@
 import os, re, shutil, json
 SRC = '/home/user/os-v5/'; DST = '/home/user/originswing-site/public/'
 SKIP = {'build.py', 'gen.py', 'deploy.py', 'pages.json', 'index.src.html', 'wcs.src.html', 'partials_header.html', 'partials_footer.html'}
+
+def polish(h, rel):
+    """Finitions communes : icônes, couleur de thème, chargement différé des images, vidéo d'accueil mobile."""
+    R = '../' * rel.count('/')
+    head = ''
+    if 'rel="icon"' not in h:
+        head += f'<link rel="icon" href="{R}img/os-embleme-imbrique-bleu.svg" type="image/svg+xml">\n'
+    if 'apple-touch-icon' not in h:
+        head += f'<link rel="icon" href="{R}favicon.ico" sizes="48x48">\n<link rel="apple-touch-icon" href="{R}img/apple-touch-icon.png">\n<link rel="manifest" href="{R}site.webmanifest">\n'
+    if 'theme-color' not in h:
+        head += '<meta name="theme-color" content="#1D54A0">\n'
+    h = h.replace('</head>', head + '</head>', 1)
+    def lazy(m):
+        tag = m.group(0)
+        if 'loading=' in tag or re.search(r'logo|embleme|pose\d', tag):
+            return tag
+        return tag.replace('<img ', '<img loading="lazy" decoding="async" ', 1)
+    h = re.sub(r'<img [^>]*>', lazy, h)
+    h = h.replace('<video src="media/hero.mp4" poster="media/hero.jpg" autoplay muted loop playsinline></video>',
+                  '<video poster="media/hero.jpg" autoplay muted loop playsinline><source src="media/hero-m.mp4" type="video/mp4" media="(max-width: 760px)"><source src="media/hero.mp4" type="video/mp4"></video>')
+    h = re.sub(r'<p class="lvl-when">(.*?)</p>', lambda m: '<p class="lvl-when">' + re.sub(r'(\w+) &amp; (\w+)', r'\1&nbsp;&amp;&nbsp;\2', m.group(1)) + '</p>', h)
+    return h
+
 if os.path.exists(DST): shutil.rmtree(DST)
 for dp, dn, fn in os.walk(SRC):
     dn[:] = [d for d in dn if not d.startswith('.') and d != '__pycache__']
@@ -13,6 +36,7 @@ for dp, dn, fn in os.walk(SRC):
             h = open(s).read()
             h = h.replace(' data-soon', '')
             h = re.sub(r'href="((?:\.\./)*)index\.html', lambda m: 'href="' + (m.group(1) or './'), h)
+            h = polish(h, rel)
             open(d, 'w').write(h)
         else:
             shutil.copy2(s, d)
@@ -57,6 +81,7 @@ open(DST + '_headers', 'w').write("""/*
   Cache-Control: public, max-age=2592000
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
+  Content-Type: font/woff2
 /img/*
   Cache-Control: public, max-age=2592000
 """)
@@ -64,5 +89,5 @@ n = sum(len(f) for _, _, f in os.walk(DST)); print('fichiers', n)
 
 # types MIME explicites (Direct Upload ne les déduit pas toujours)
 import glob as _g
-_x=['/fonts/*\n  Content-Type: font/woff2']+[f'/media/{os.path.basename(m)}\n  Content-Type: video/mp4' for m in sorted(_g.glob(DST+'media/*.mp4'))]+['/wp-content/uploads/2026/05/Planning-Origin-Swing-2026-2027.pdf\n  Content-Type: application/pdf']
+_x=[f'/media/{os.path.basename(m)}\n  Content-Type: video/mp4' for m in sorted(_g.glob(DST+'media/*.mp4'))]+['/wp-content/uploads/2026/05/Planning-Origin-Swing-2026-2027.pdf\n  Content-Type: application/pdf']
 open(DST+'_headers','a').write('\n'.join(_x)+'\n')

@@ -27,7 +27,7 @@ def dances():
     out = []
     for i, (k, n, sub, a, m, d, f) in enumerate(DANCES):
         out.append(f'''<article class="dance" data-filter="{html.escape(f)}">
-  <div class="dance-media"><video src="{{{{R}}}}media/d-{k}.mp4?v=3" poster="{{{{R}}}}media/d-{k}.jpg?v=3" muted loop playsinline preload="none" class="inview"></video></div>
+  <div class="dance-media"><video src="{{{{R}}}}media/d-{k}.mp4?v=4" poster="{{{{R}}}}media/d-{k}.jpg?v=4" muted loop playsinline preload="none" class="inview"></video></div>
   <div class="dance-txt">
     <p class="dance-n">0{i+1}</p>
     <h3 class="t-title">{n}</h3>

@@ -342,3 +342,27 @@ addEventListener('load', () => ScrollTrigger.refresh());
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})); a.download='soiree-origin-swing-'+f.dataset.date+'.ics'; a.click();
   });
 })();
+
+/* ---------- formulaire de contact ---------- */
+(function(){
+  const f=document.getElementById('cform'); if(!f) return;
+  const msg=f.querySelector('.cf-msg'), btn=f.querySelector('.cf-send');
+  const sync=()=>{const t=f.type.value; f.querySelectorAll('[data-for]').forEach(el=>{const on=el.dataset.for.split(' ').includes(t); el.hidden=!on; el.querySelectorAll('input,select,textarea').forEach(i=>i.disabled=!on);});};
+  const q=new URLSearchParams(location.search).get('demande');
+  if(q&&f.querySelector(`input[name=type][value="${q}"]`)) f.querySelector(`input[name=type][value="${q}"]`).checked=true;
+  f.querySelectorAll('input[name=type]').forEach(r=>r.addEventListener('change',sync)); sync();
+  f.addEventListener('submit',async e=>{
+    e.preventDefault(); msg.className='cf-msg'; msg.textContent='';
+    let bad=null; f.querySelectorAll('[required]').forEach(i=>{const ok=i.value.trim()&&(i.type!=='email'||/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(i.value.trim())); i.closest('.cf-f').classList.toggle('err',!ok); if(!ok&&!bad) bad=i;});
+    if(bad){msg.className='cf-msg ko';msg.textContent='Merci de remplir les champs marqués d’une étoile.';bad.focus();return;}
+    const data={}; new FormData(f).forEach((v,k)=>{if(v) data[k]=v;});
+    btn.disabled=true; const old=btn.innerHTML; btn.textContent='Envoi…';
+    try{
+      const r=await fetch(f.dataset.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+      const j=await r.json().catch(()=>({}));
+      if(r.ok&&j.ok){f.reset();sync();msg.className='cf-msg ok';msg.textContent='Merci ! Votre demande est bien partie, on vous répond très vite.';}
+      else throw new Error(j.error||'');
+    }catch(err){msg.className='cf-msg ko';msg.textContent=(err.message||'L’envoi a échoué.')+' Vous pouvez aussi écrire à contact@originswing.fr.';}
+    btn.disabled=false; btn.innerHTML=old;
+  });
+})();

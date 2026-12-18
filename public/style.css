@@ -634,3 +634,50 @@ body:has(#hd.hide) .art-side{top:24px}
 @media(max-width:600px){.evc-list{grid-template-columns:1fr}.evf{border-radius:20px}.evf-badge{width:76px;height:76px;left:16px;top:16px}.evf-badge b{font-size:28px}}
 .evf-cta .btn i,.evc-go i{font-style:normal;margin-left:8px}
 .evf-cta .btn-beige:hover{color:var(--blue)}
+/* v19 : menu compact + formulaire de contact */
+.nav ul{gap:clamp(18px,2.4vw,40px)}
+.has-dd>a::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);margin-left:6px;transition:transform .3s}
+.has-dd:hover>a::after{transform:translateY(1px) rotate(225deg)}
+.dd-sep{height:1px;background:rgba(29,84,160,.15);margin:6px 10px}
+@media(max-width:1180px){.nav{display:block}.burger{display:none}}
+@media(max-width:980px){.nav{display:none}.burger{display:inline-flex}}
+.form-sec{padding-top:clamp(40px,6vw,90px)}
+.form-wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(30px,5vw,80px);align-items:start}
+.form-intro{position:sticky;top:calc(var(--hd) + 30px)}
+.form-lead{margin-top:22px;font-size:18px;line-height:1.5}
+.form-points{list-style:none;margin-top:22px;display:grid;gap:10px}
+.form-points li{padding-left:24px;position:relative}
+.form-points li::before{content:"";position:absolute;left:0;top:7px;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--blue)}
+.cform{background:#fff8ea;border:1px solid rgba(29,84,160,.18);border-radius:28px;padding:clamp(22px,3.5vw,44px);box-shadow:0 30px 60px -40px rgba(29,84,160,.35)}
+.cf-types{border:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:26px}
+.cf-types legend{font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:12px}
+.cf-types label{cursor:pointer}
+.cf-types input{position:absolute;opacity:0;pointer-events:none}
+.cf-types span{display:grid;gap:3px;height:100%;padding:16px 18px;border:1px solid rgba(29,84,160,.3);border-radius:16px;transition:background .25s,color .25s,border-color .25s}
+.cf-types b{font-weight:500;font-size:16px}
+.cf-types small{font-size:13px;opacity:.75}
+.cf-types label:hover span{border-color:var(--blue)}
+.cf-types input:checked+span{background:var(--blue);color:var(--beige);border-color:var(--blue)}
+.cf-types input:focus-visible+span{outline:2px solid var(--blue);outline-offset:3px}
+.cf-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
+.cf-f{display:grid;gap:7px}
+.cf-f[hidden]{display:none}
+.cf-f>span{font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.cf-wide{grid-column:1/-1}
+.cf-f input,.cf-f select,.cf-f textarea{font:inherit;font-size:16px;color:var(--blue);background:var(--beige);border:1px solid rgba(29,84,160,.25);border-radius:12px;padding:13px 15px;width:100%;transition:border-color .2s,box-shadow .2s}
+.cf-f textarea{resize:vertical;min-height:130px;line-height:1.45}
+.cf-f select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--blue) 50%),linear-gradient(135deg,var(--blue) 50%,transparent 50%);background-position:calc(100% - 20px) 55%,calc(100% - 15px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:36px}
+.cf-f input:focus,.cf-f select:focus,.cf-f textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,84,160,.15)}
+.cf-f.err input,.cf-f.err textarea{border-color:#c2410c}
+.cf-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.cf-legal{font-size:13px;opacity:.75;margin-top:18px}.cf-legal a{text-decoration:underline}
+.cf-foot{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:20px}
+.cf-send i{font-style:normal;margin-left:8px}
+.cf-send[disabled]{opacity:.6;pointer-events:none}
+.cf-msg{font-size:15px}
+.cf-msg.ok{color:#183229;background:#DBF0DF;padding:12px 16px;border-radius:12px}
+.cf-msg.ko{color:#5E1B2C;background:#F6D0AC;padding:12px 16px;border-radius:12px}
+@media(max-width:900px){.form-wrap{grid-template-columns:1fr}.form-intro{position:static}}
+@media(max-width:600px){.cf-types{grid-template-columns:1fr}.cf-grid{grid-template-columns:1fr}.cf-types span{padding:13px 16px}.cf-send{width:100%}}
+.form-intro .t-title{font-size:clamp(40px,4.4vw,70px)}
+@media(max-width:600px){.cf-types small{display:none}.cf-types{gap:8px}}

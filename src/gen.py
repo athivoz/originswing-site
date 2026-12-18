@@ -712,6 +712,41 @@ def page_contact():
     maps = 'https://www.google.com/maps/dir//Origin+Swing+-+%C3%89cole+de+danse,+4+Rue+des+Alouettes,+69800+Saint-Priest'
     body = head('Contact : école de danse Origin Swing à Saint-Priest', "Une question sur les cours de danse swing, les tarifs ou la location de salle ? Contactez Origin Swing : contact@originswing.fr, 07 63 41 88 03, 4 rue des Alouettes à Saint-Priest.", p, '', ldj) + phero(
         'Contactez-nous', 'ON SE PARLE ?', 'une question', [('Contact', '')], "Cours, tarifs, cours d'essai ou location de salle : écrivez-nous, on répond vite.") + f'''
+<section class="sec form-sec" id="formulaire">
+  <div class="wrap form-wrap">
+    <div class="form-intro rv-up">
+      {{{{LAB:Formulaire}}}}
+      <h2 class="t-title">ECRIVEZ-NOUS</h2>
+      <p class="t-sub">on vous répond vite</p>
+      <p class="form-lead">Choisissez le sujet de votre demande, on vous répond par mail sous 48 h, souvent bien plus vite.</p>
+      <ul class="form-points"><li>Cours d'essai et inscriptions</li><li>Cours particuliers sur rendez-vous</li><li>Location de salle pour vos répétitions ou événements</li></ul>
+    </div>
+    <form class="cform rv-up" id="cform" novalidate data-endpoint="https://originswing-contact.athivoz.workers.dev">
+      <fieldset class="cf-types">
+        <legend>Votre demande</legend>
+        <label><input type="radio" name="type" value="cours" checked><span><b>Renseignements</b><small>sur les cours</small></span></label>
+        <label><input type="radio" name="type" value="particulier"><span><b>Cours particulier</b><small>sur rendez-vous</small></span></label>
+        <label><input type="radio" name="type" value="salle"><span><b>Location de salle</b><small>répétition, événement</small></span></label>
+      </fieldset>
+      <div class="cf-grid">
+        <label class="cf-f"><span>Nom et prénom *</span><input name="nom" autocomplete="name" required></label>
+        <label class="cf-f"><span>E-mail *</span><input name="email" type="email" autocomplete="email" required></label>
+        <label class="cf-f"><span>Téléphone</span><input name="tel" type="tel" autocomplete="tel"></label>
+        <label class="cf-f" data-for="cours particulier"><span>Danse</span><select name="danse"><option value="">Je ne sais pas encore</option><option>West Coast Swing</option><option>Lindy Hop</option><option>Boogie</option><option>Solo Jazz</option></select></label>
+        <label class="cf-f" data-for="cours"><span>Niveau</span><select name="niveau"><option value="">Je débute</option><option>J'ai déjà dansé un peu</option><option>Intermédiaire</option><option>Avancé</option></select></label>
+        <label class="cf-f" data-for="particulier salle" hidden><span>Date souhaitée</span><input name="date" placeholder="ex. un samedi de mars"></label>
+        <label class="cf-f" data-for="particulier" hidden><span>Disponibilités</span><input name="creneau" placeholder="ex. en semaine après 18h"></label>
+        <label class="cf-f" data-for="salle" hidden><span>Horaires et durée</span><input name="creneau" placeholder="ex. 14h-18h"></label>
+        <label class="cf-f" data-for="salle" hidden><span>Nombre de personnes</span><input name="personnes" inputmode="numeric"></label>
+        <label class="cf-f cf-wide" data-for="salle" hidden><span>Type d'activité</span><input name="evenement" placeholder="répétition, cours, stage, anniversaire…"></label>
+        <label class="cf-f cf-wide"><span>Message *</span><textarea name="message" rows="5" required placeholder="Dites-nous tout…"></textarea></label>
+        <label class="cf-hp" aria-hidden="true">Site <input name="site" tabindex="-1" autocomplete="off"></label>
+      </div>
+      <p class="cf-legal">Vos informations servent uniquement à répondre à votre demande. Voir les <a href="{{{{R}}}}mentions-legales/">mentions légales</a>.</p>
+      <div class="cf-foot"><button class="btn btn-blue cf-send" type="submit">Envoyer ma demande <i>→</i></button><p class="cf-msg" role="status" aria-live="polite"></p></div>
+    </form>
+  </div>
+</section>
 <section class="sec contact-sec">
   <div class="wrap contact-grid">
     <a class="ccard rv-up" href="mailto:contact@originswing.fr"><span class="step-n">01</span><h2 class="t-h2">Par mail</h2><p>contact@originswing.fr</p></a>
@@ -833,7 +868,7 @@ if __name__ == '__main__':
     page_simple('cours-particulier/', 'Cours particulier de West Coast Swing à Lyon | Origin Swing',
         AUDIT['cours-particulier/']['desc'], 'Cours particulier de West Coast Swing', 'EN SOLO', 'avec ton prof',
         'Technique, style, musicalité ou préparation de compétition : un suivi sur mesure avec nos professeurs.', SITE + 'cours-particulier/', cp_filter,
-        extra=f'''<div class="cp-book"><p>Pour réserver, contactez directement l'école en précisant le professeur et vos disponibilités.</p><p><a class="btn btn-blue" href="mailto:contact@originswing.fr?subject=Cours%20particulier">Réserver par mail</a> <a class="btn btn-line" href="tel:+33763418803">07 63 41 88 03</a></p></div>''',
+        extra=f'''<div class="cp-book"><p>Pour réserver, contactez directement l'école en précisant le professeur et vos disponibilités.</p><p><a class="btn btn-blue" href="{{{{R}}}}contact/?demande=particulier#formulaire">Demander un cours</a> <a class="btn btn-line" href="tel:+33763418803">07 63 41 88 03</a></p></div>''',
         crname='Cours particulier')
     page_simple('location-salle/', 'Location de salle à Saint-Priest - associations, professionnels | Origin Swing',
         AUDIT['location-salle/']['desc'], 'Location de salle à Saint-Priest', 'LOUER UNE SALLE', 'deux salles de 150 m²',

@@ -28,6 +28,8 @@ def polish(h, rel):
     h = re.sub(r'<p class="lvl-when">(.*?)</p>', lambda m: '<p class="lvl-when">' + re.sub(r'(\w+) &amp; (\w+)', r'\1&nbsp;&amp;&nbsp;\2', m.group(1)) + '</p>', h)
     h = re.sub(r'(href="(?:\.\./)*style\.css)"', r'\1?v=' + ASSET_V + '"', h)
     h = re.sub(r'(src="(?:\.\./)*main\.js)"', r'\1?v=' + ASSET_V + '"', h)
+    if rel.startswith('location-salle/'):
+        h = h.replace('href="../contact/"', 'href="../contact/?demande=salle#formulaire"')
     return h
 
 if os.path.exists(DST): shutil.rmtree(DST)

@@ -530,3 +530,15 @@ body:has(#hd.hide) .art-side{top:24px}
 @media(max-width:620px){.mnav-act .btn-blue{display:flex!important}.mnav{max-height:calc(100svh - var(--hd));overflow-y:auto}.mnav li a{padding:11px 0;font-size:22px}}
 @media(max-width:640px){.ccard{min-height:0;padding:22px}}
 @media(max-width:400px){.burger b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.hd .btn-blue{padding:0 14px;font-size:12px}.hd-in{gap:14px}}
+/* v14 : niveaux de l'accueil, cartes alignées */
+.lvl-list.lvl-list-home{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;min-height:0}
+.lvl-list-home .lvl,.lvl-list-home .lvl:hover,.lvl-list-home .lvl.open{flex:none;display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:12px;position:relative;padding:24px 22px 24px;transition:box-shadow .5s var(--ease)}
+.lvl-list-home .lvl:hover{box-shadow:0 18px 40px -24px color-mix(in srgb,var(--ink) 60%,transparent)}
+.lvl-list-home .lvl-i{align-self:start;min-height:120px}
+.lvl-list-home .lvl-logo{position:absolute;top:18px;right:18px;width:84px;margin:0}
+.lvl-list-home .lvl h3{font-size:clamp(14px,1.12vw,17px);letter-spacing:.03em;align-self:end;margin:0}
+.lvl-list-home .lvl p{max-width:none;margin:0}
+.lvl-list-home .lvl-pre{align-self:end;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+@media(max-width:1100px){.lvl-list.lvl-list-home{grid-template-columns:repeat(2,minmax(0,1fr))}.lvl-list-home .lvl:last-child{grid-column:1/-1}.lvl-list-home .lvl h3{font-size:17px}}
+@media(max-width:640px){.lvl-list.lvl-list-home{grid-template-columns:1fr}.lvl-list-home .lvl{grid-row:auto;grid-template-rows:none;grid-template-columns:none}.lvl-list-home .lvl-i{min-height:0;padding-bottom:40px}.lvl-list-home .lvl-logo{width:72px}}
+.lvl-list-home .lvl-logo{grid-column:auto;grid-row:auto;justify-self:auto;align-self:auto}

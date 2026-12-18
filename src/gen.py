@@ -487,21 +487,95 @@ def page_cours():
     bl = blocks(SITE + 'cours-de-danse/')
     bl = [b for b in bl if not (b[0] == 'h4' and 'Origin -' in b[1])]
     p = 'cours-de-danse/'
-    ldj = ld({"@context": "https://schema.org", "@graph": [BUSINESS, bc_ld([('Cours de danse', p)])]})
-    body = head('Cours de danse swing à Saint-Priest | Origin Swing', AUDIT[p]['desc'], p, '', ldj) + phero(
-        'Les cours de danse swing', 'QUATRE DANSES', 'une seule énergie', [('Cours de danse', '')],
-        'West Coast Swing, Lindy Hop, Boogie et Solo Jazz : des cours chaque semaine à Saint-Priest, à 15 minutes de Lyon.') + f'''
-<section class="sec dances dances-page">
+    # Texte SEO d'origine : intro visible + questions en accordéon
+    intro, qa, cur = [], [], None
+    for t in bl:
+        if t[0] == 'h1': continue
+        if t[0] in ('h2', 'h3', 'h4') and t[1].strip().endswith('?'):
+            cur = [clean(t[1]), []]; qa.append(cur); continue
+        if cur is None:
+            if t[0] == 'p': intro.append(f'<p>{clean(t[1])}</p>')
+            continue
+        if t[0] == 'li': cur[1].append(('li', clean(t[1])))
+        elif t[0] == 'p': cur[1].append(('p', clean(t[1])))
+    def ans(items):
+        out, ul = [], []
+        for k, v in items:
+            v = re.sub(r'^[\U0001F300-\U0001FAFF\u2600-\u27BF]\s*', '', v)
+            if k == 'li': ul.append(f'<li>{v}</li>'); continue
+            if ul: out.append('<ul>' + ''.join(ul) + '</ul>'); ul = []
+            out.append(f'<p>{v}</p>')
+        if ul: out.append('<ul>' + ''.join(ul) + '</ul>')
+        return ''.join(out)
+    faq = '\n'.join(f'<details><summary>{q}</summary><div class="faq-a">{ans(a)}</div></details>' for q, a in qa)
+    faq_ld = {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": html.unescape(re.sub('<[^>]+>', '', q)), "acceptedAnswer": {"@type": "Answer", "text": html.unescape(re.sub('<[^>]+>', ' ', ans(a))).strip()}} for q, a in qa]}
+    ldj = ld({"@context": "https://schema.org", "@graph": [BUSINESS, bc_ld([('Cours de danse', p)]), faq_ld]})
+    R = '{{R}}'
+    W = R + 'cours-de-danse/'
+    cmp_rows = [
+        ('Se danse', ['À deux', 'À deux', 'À deux', 'En solo']),
+        ('Musique', ['Pop, R&amp;B, funk, blues', 'Jazz des années 30-40', 'Boogie-woogie, rock', 'Jazz, swing']),
+        ('Ambiance', ['Fluide, élastique, improvisée', 'Rebondissante et joyeuse', 'Vive et ludique', 'Charleston et musicalité']),
+        ('Niveaux', ['5 niveaux', 'Débutant, Inter / Avancé', 'Débutant, Inter / Avancé', 'Tous niveaux']),
+        ('Jours', ['Mardi et mercredi', 'Mercredi', 'Mercredi', 'Mercredi']),
+    ]
+    dances = [('West Coast Swing', 'cours-west-coast-swing-saint-priest/', '#E0EB71', '#083C15'),
+              ('Lindy Hop', 'cours-de-lindy-hop-saint-priest-lyon/', '#F6D0AC', '#5E1B2C'),
+              ('Boogie', 'cours-de-boogie-a-saint-priest-lyon/', '#DBF0DF', '#183229'),
+              ('Solo Jazz', 'solo-jazz-saint-priest/', '#FF8D4E', '#66341D')]
+    thead = '<th scope="col"><span class="sr">Critère</span></th>' + ''.join(f'<th scope="col" style="--c:{c};--k:{k}"><a href="{W}{u}">{n}</a></th>' for n, u, c, k in dances)
+    tbody = ''.join('<tr><th scope="row">' + lbl + '</th>' + ''.join(f'<td>{v}</td>' for v in vals) + '</tr>' for lbl, vals in cmp_rows)
+    tfoot = '<tr><th scope="row"></th>' + ''.join(f'<td><a class="link" href="{W}{u}">Voir le cours <i>→</i></a></td>' for n, u, c, k in dances) + '</tr>'
+    plan = re.search(r'<!-- PLANNING -->(.*?</section>)', open('index.src.html').read(), re.S).group(1)
+    plan = plan.replace('{{LAB:Planning}}', lab('Planning'))
+    steps = re.search(r'<!-- PREMIER COURS -->(.*?</section>)', open('index.src.html').read(), re.S).group(1)
+    steps = steps.replace('{{LAB:Premier cours}}', lab('Premier cours')).replace('{{R}}', R)
+    hero = phero('Les cours de danse swing', 'QUATRE DANSES', 'une seule énergie', [('Cours de danse', '')],
+        'West Coast Swing, Lindy Hop, Boogie et Solo Jazz : des cours chaque semaine à Saint-Priest, à 15 minutes de Lyon.')
+    facts = f'''<div class="cfacts wrap">
+  <ul class="cfacts-list">
+    <li><b>4</b><span>danses swing</span></li>
+    <li><b>11</b><span>cours par semaine</span></li>
+    <li><b>2</b><span>soirs : mardi et mercredi</span></li>
+    <li><b>290 €</b><span>la saison, 1 cours / semaine</span></li>
+  </ul>
+</div>
+<nav class="subnav" aria-label="Sur cette page"><div class="wrap subnav-in">
+  <a href="#danses">Les danses</a><a href="#choisir">Quelle danse ?</a><a href="#planning">Planning</a><a href="#premier-cours">Premier cours</a><a href="#questions">Questions</a>
+  <a class="subnav-cta" href="{INSCR}" target="_blank" rel="noopener">S'inscrire</a>
+</div></nav>'''
+    body = head('Cours de danse swing à Saint-Priest | Origin Swing', AUDIT[p]['desc'], p, '', ldj) + hero + facts + f'''
+<section class="sec dances dances-page" id="danses">
   <div class="wrap">
     <div class="dance-grid">
 {B['dances']().replace('{{{{R}}}}', '{{R}}')}
     </div>
   </div>
 </section>
-<section class="sec prose-sec">
-  <div class="wrap"><article class="prose">
-{prose(bl)}
-  </article></div>
+<section class="sec choose" id="choisir">
+  <div class="wrap">
+    <header class="sec-hd">
+      {lab('Comparer')}
+      <h2 class="t-title rv">QUELLE DANSE</h2>
+      <p class="t-sub rv">est faite pour toi ?</p>
+      <p class="sec-lead rv">Pas besoin de venir avec un partenaire : on change régulièrement pendant le cours. Et rien n'empêche d'en essayer plusieurs.</p>
+    </header>
+    <p class="cmp-hint">Glisse pour comparer les 4 danses →</p>
+    <div class="cmp-wrap"><table class="cmp"><thead><tr>{thead}</tr></thead><tbody>{tbody}</tbody><tfoot>{tfoot}</tfoot></table></div>
+  </div>
+</section>
+{plan}
+{steps}
+<section class="sec faq-sec" id="questions">
+  <div class="wrap faq-grid">
+    <header class="sec-hd">
+      {lab('Questions')}
+      <h2 class="t-title rv">LA DANSE SWING</h2>
+      <p class="t-sub rv">en quelques mots</p>
+      <div class="faq-intro">{''.join(intro)}</div>
+    </header>
+    <div class="faq">{faq}</div>
+  </div>
 </section>
 ''' + cta() + TAIL
     write(p, body)

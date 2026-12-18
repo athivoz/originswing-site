@@ -441,3 +441,42 @@ ul,ol{list-style:none}
 @media(max-width:1100px){.lvl-list-wcs .lvl h3{font-size:17px}}
 .lvl-list-wcs .lvl,.lvl-list-wcs .lvl:hover,.lvl-list-wcs .lvl.open{transition:box-shadow .5s var(--ease)}
 .lvl-list-wcs .lvl:hover{transform:none}
+/* v11 : page Cours de danse */
+.cfacts{position:relative;z-index:2;margin-top:calc(-1 * clamp(34px,4vw,52px))}
+.cfacts-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--beige);border-radius:24px;box-shadow:0 24px 50px -30px rgba(29,84,160,.45);overflow:hidden}
+.cfacts-list li{padding:22px 26px;display:grid;gap:4px;border-left:1px solid rgba(29,84,160,.15)}
+.cfacts-list li:first-child{border-left:0}
+.cfacts-list b{font-family:"Lao",serif;font-size:clamp(28px,3vw,40px);line-height:1;letter-spacing:.01em}
+.cfacts-list span{font-size:14px;line-height:18px;opacity:.85}
+.subnav{position:sticky;top:var(--hd);z-index:40;background:color-mix(in srgb,var(--beige) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(29,84,160,.12);margin-top:28px}
+.subnav-in{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;padding-top:10px;padding-bottom:10px}
+.subnav-in::-webkit-scrollbar{display:none}
+.subnav a{flex:none;font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;padding:9px 14px;border-radius:999px;transition:background .3s,color .3s}
+.subnav a:hover,.subnav a.on{background:rgba(29,84,160,.1)}
+.subnav a.subnav-cta{margin-left:auto;background:var(--blue);color:var(--beige)}
+.dances-page{padding-top:clamp(40px,5vw,72px)}
+.cmp-wrap{overflow-x:auto;margin-top:clamp(28px,4vw,48px);border-radius:24px;background:#fff8ea;box-shadow:inset 0 0 0 1px rgba(29,84,160,.12)}
+.cmp{width:100%;min-width:760px;border-collapse:collapse;font-size:16px;line-height:21px}
+.cmp th,.cmp td{padding:16px 18px;text-align:left;vertical-align:top;border-top:1px solid rgba(29,84,160,.12)}
+.cmp thead th{border-top:0;padding-top:20px}
+.cmp thead th a{display:inline-block;background:var(--c);color:var(--k);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.cmp tbody th{font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;opacity:.75;width:130px;position:sticky;left:0;background:#fff8ea}
+.cmp tfoot td{padding-bottom:22px}
+.cmp tbody tr:hover td{background:rgba(29,84,160,.04)}
+.faq-sec{padding-top:clamp(60px,8vw,120px)}
+.faq-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,80px);align-items:start}
+.faq-grid .sec-hd{position:sticky;top:calc(var(--hd) + 80px)}
+.faq-intro{margin-top:22px;font-size:16px;line-height:23px;max-width:460px}
+.faq-intro p+p{margin-top:12px}
+.faq-intro strong,.faq-a strong{font-weight:500}
+.faq-a{padding:0 40px 22px 0;max-width:620px;display:grid;gap:10px}
+.faq-a ul{display:grid;gap:6px;padding-left:18px;list-style:disc}
+@media(max-width:900px){.cfacts-list{grid-template-columns:repeat(2,minmax(0,1fr))}.cfacts-list li:nth-child(3){border-left:0}.cfacts-list li:nth-child(n+3){border-top:1px solid rgba(29,84,160,.15)}.faq-grid{grid-template-columns:minmax(0,1fr)}.faq-grid .sec-hd{position:static}}
+@media(max-width:560px){.cfacts-list li{padding:16px 18px}.subnav a.subnav-cta{margin-left:8px}}
+.subnav{transition:opacity .35s,transform .35s}.subnav.gone{opacity:0;pointer-events:none;transform:translateY(-110%)}
+/* v11b : lisibilité des cartes danse + indice de défilement du comparatif */
+.dance-media::after{background:linear-gradient(180deg,rgba(17,42,82,.05) 0%,rgba(17,42,82,.35) 38%,rgba(17,42,82,.92) 100%)}
+.dance .t-title,.dance .t-sub{text-shadow:0 2px 18px rgba(10,25,50,.35)}
+.cmp-hint{display:none;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin:0 0 10px}
+@media(max-width:760px){.cmp-hint{display:block}}
+body:has(#hd.hide) .subnav{top:0}.subnav{transition:opacity .35s,transform .35s,top .35s}

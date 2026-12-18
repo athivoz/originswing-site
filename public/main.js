@@ -19,7 +19,7 @@ if (ok && !reduce && typeof Lenis !== 'undefined') {
 const goTo = (target) => {
   const el = typeof target === 'string' ? $(target) : target;
   if (!el) return;
-  if (lenis) lenis.scrollTo(el, { offset: -70, duration: 1.3 });
+  if (lenis) lenis.scrollTo(el, { offset: document.querySelector(".subnav") ? -130 : -70, duration: 1.3 });
   else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
 };
 /* maquette : pages pas encore dessinées */
@@ -250,4 +250,28 @@ gsap.from('.cta-txt > *', { y: 40, opacity: 0, stagger: .1, duration: 1.1, ease:
 if ($('.ft')) gsap.from('.ft-ask > *, .ft-nav > div', { y: 24, opacity: 0, duration: .9, stagger: .07, ease: 'power3.out', scrollTrigger: { trigger: '.ft', start: 'top 85%' } });
 
 addEventListener('load', () => ScrollTrigger.refresh());
+})();
+
+/* ---------- page Cours : sous-navigation active au scroll ---------- */
+(() => {
+  const nav = document.querySelector('.subnav');
+  if (!nav) return;
+  const links = [...nav.querySelectorAll('a[href^="#"]')];
+  const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(l => l.classList.remove('on'));
+      const a = map.get(e.target.id);
+      if (a) { a.classList.add('on'); nav.scrollTo({ left: a.offsetLeft - nav.clientWidth / 2 + a.offsetWidth / 2, behavior: 'smooth' }); }
+    });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  map.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+})();
+/* masque la sous-navigation après la FAQ */
+(() => {
+  const nav = document.querySelector('.subnav'), last = document.getElementById('questions');
+  if (!nav || !last) return;
+  const upd = () => nav.classList.toggle('gone', last.getBoundingClientRect().bottom < 160);
+  window.addEventListener('scroll', upd, { passive: true }); upd();
 })();

@@ -681,3 +681,35 @@ body:has(#hd.hide) .art-side{top:24px}
 @media(max-width:600px){.cf-types{grid-template-columns:1fr}.cf-grid{grid-template-columns:1fr}.cf-types span{padding:13px 16px}.cf-send{width:100%}}
 .form-intro .t-title{font-size:clamp(40px,4.4vw,70px)}
 @media(max-width:600px){.cf-types small{display:none}.cf-types{gap:8px}}
+/* v20 : location de salle */
+.rent-split{align-items:center}
+.rent-media{position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:end}
+.rent-media figure{border-radius:28px;overflow:hidden;background:var(--paper)}
+.rent-media video{display:block;width:100%;height:100%;object-fit:cover}
+.rent-v1{aspect-ratio:4/5}.rent-v2{aspect-ratio:4/5;margin-bottom:-40px}
+.rent-who-sec{background:var(--paper)}
+.rent-who-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,24px)}
+.rent-who{background:var(--beige);border-radius:28px;overflow:hidden;display:flex;flex-direction:column}
+.rent-who header{background:var(--bg);color:var(--ink);padding:28px 32px}
+.rent-who header p{font-family:"Snell";font-size:24px;line-height:1.2;margin-top:6px;text-transform:lowercase}
+.rent-who ul{display:grid;gap:18px;padding:28px 32px;flex:1}
+.rent-who li{display:grid;gap:4px;padding-left:22px;position:relative}
+.rent-who li::before{content:"";position:absolute;left:0;top:7px;width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.rent-who li b{font-weight:500}
+.rent-who li span{font-size:15px;line-height:21px;opacity:.85}
+.rent-who .btn{margin:0 32px 32px;align-self:flex-start}
+.rent-eq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid rgba(29,84,160,.25)}
+.rent-eq li{padding:28px 28px 30px 0;border-bottom:1px solid rgba(29,84,160,.25);display:grid;gap:6px;grid-template-columns:auto 1fr;column-gap:18px}
+.rent-eq li:nth-child(3n+2),.rent-eq li:nth-child(3n+3){padding-left:28px;border-left:1px solid rgba(29,84,160,.25)}
+.eq-n{font-family:"Lao";font-size:34px;line-height:1;grid-row:span 2;opacity:.35}
+.rent-eq h3{font-family:"Roboto";font-weight:500;text-transform:uppercase;letter-spacing:.06em;font-size:16px;line-height:22px}
+.rent-eq p{font-size:15px;line-height:20px;opacity:.85;grid-column:2}
+.rent-quote{margin-top:auto;padding-top:10px;font-family:"Lao";font-size:28px;line-height:1}
+#formules .price p:not(.t-sub):not(.rent-quote){font-size:15px;line-height:21px}
+#formules .price .t-sub{margin-top:-8px}
+@media(max-width:900px){.rent-who-grid{grid-template-columns:minmax(0,1fr)}.rent-eq{grid-template-columns:minmax(0,1fr)}.rent-eq li,.rent-eq li:nth-child(n){padding:22px 0;border-left:0}.rent-v2{margin-bottom:0}}
+@media(max-width:560px){.rent-who header,.rent-who ul{padding:22px}.rent-who .btn{margin:0 22px 22px}}
+.rent-split{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+.rent-media{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+#formules .price .t-sub{font-size:26px;line-height:1.1}
+@media(max-width:900px){.rent-split{grid-template-columns:minmax(0,1fr)}}

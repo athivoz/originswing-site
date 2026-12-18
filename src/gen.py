@@ -849,6 +849,123 @@ def page_events():
 ''' + cta() + TAIL
     write(p, body)
 
+def page_salle():
+    p = 'location-salle/'
+    R = '{{R}}'
+    D = R + 'contact/?demande=salle#formulaire'
+    qa = [
+        ("Où se trouvent les salles ?", "Au club EDIFICE Sport, 4 rue des Alouettes à Saint-Priest (69800), à 15 minutes de Lyon. Le bus C25 s'arrête à proximité et un parking privé de 150 places est à disposition."),
+        ("Peut-on louer pour un seul créneau ?", "Oui. La location peut être ponctuelle (un atelier, un stage, une répétition), régulière (un créneau chaque semaine) ou à la saison."),
+        ("Quels sont les horaires possibles ?", "Les salles sont accessibles 7 jours sur 7 avec des horaires flexibles. Indiquez-nous vos jours et heures souhaités, on vous dit ce qui est libre."),
+        ("Quel équipement est fourni ?", "Sonorisation, éclairages et micros-casques dans les salles, vestiaires avec 18 douches, espace détente, climatisation et chauffage. Pour les praticiens : table de soin, chaises et éclairage doux."),
+        ("Combien coûte la location ?", "Le tarif dépend de la salle, de la durée et de la fréquence. Envoyez-nous votre demande : on vous répond avec un devis personnalisé."),
+    ]
+    faq = '\n'.join(f'<details><summary>{q}</summary><div class="faq-a"><p>{a}</p></div></details>' for q, a in qa)
+    faq_ld = {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}
+    place = {"@type": "Place", "name": "Salles EDIFICE Sport Club - Origin Swing", "address": {"@type": "PostalAddress", "streetAddress": "4 rue des Alouettes", "postalCode": "69800", "addressLocality": "Saint-Priest", "addressCountry": "FR"},
+             "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": n, "value": True} for n in ("Sonorisation", "Éclairage", "Douches", "Vestiaires", "Climatisation", "Parking privé")]}
+    ldj = ld({"@context": "https://schema.org", "@graph": [BUSINESS, place, bc_ld([('Location de salle', p)]), faq_ld]})
+    hero = phero('Location de salle à Saint-Priest', 'LOUER UNE SALLE', 'deux salles de 150 m²', [('Location de salle', '')],
+        'Pour vos cours, ateliers, entraînements ou consultations : des salles équipées son, lumière et micro, ouvertes 7 jours sur 7, avec un grand parking privé.')
+    facts = f'''<div class="cfacts wrap">
+  <ul class="cfacts-list">
+    <li><b>2</b><span>salles disponibles</span></li>
+    <li><b>150 m²</b><span>chacune, avec ou sans estrade</span></li>
+    <li><b>7j/7</b><span>horaires flexibles</span></li>
+    <li><b>150</b><span>places de parking privé</span></li>
+  </ul>
+</div>
+<nav class="subnav" aria-label="Sur cette page"><div class="wrap subnav-in">
+  <a href="#salle">La salle</a><a href="#pour-qui">Pour qui ?</a><a href="#equipements">Équipements</a><a href="#formules">Formules</a><a href="#questions">Questions</a>
+  <a class="subnav-cta" href="{D}">Demander un devis</a>
+</div></nav>'''
+    who = [
+        ('Associations et clubs', 'Danse, yoga, arts martiaux, fitness…', '#E0EB71', '#083C15', [
+            ('Une salle pour vos adhérents', "Des espaces adaptés à toutes sortes d'activités, avec parquet, miroirs et sono."),
+            ('Ponctuel ou à la saison', "Un créneau unique, chaque semaine ou toute l'année : une offre flexible, calée sur votre organisation."),
+            ('Accès facile', "Parking privé de 150 places et large amplitude horaire : vos adhérents arrivent sans stress."),
+        ]),
+        ('Professionnels de santé', 'Ostéopathes, masseurs, sophrologues…', '#DBF0DF', '#183229', [
+            ('Un espace pour vos consultations', "Des salles aménagées pour les praticiens du bien-être, au calme."),
+            ('Équipement adapté', "Table de soin, chaises confortables, éclairage doux : un cadre propice à la détente et à la confidentialité."),
+            ('Accessibilité', "Parking privé et créneaux disponibles tous les jours, pour une organisation souple."),
+        ]),
+    ]
+    wcards = ''.join(f'''<article class="rent-who rv-up" style="--bg:{bg};--ink:{ink}">
+  <header><h3 class="t-h2">{t}</h3><p>{s}</p></header>
+  <ul>{''.join(f'<li><b>{a}</b><span>{b}</span></li>' for a, b in pts)}</ul>
+  <a class="btn btn-blue" href="{D}">Demander un devis</a>
+</article>''' for t, s, bg, ink, pts in who)
+    eq = [('2 salles de 150 m²', 'Avec ou sans estrade, parquet et miroirs'), ('Son et lumière', 'Sonorisation, éclairages, micros-casques'),
+          ('18 douches', 'Vestiaires pour vos adhérents'), ('Climatisée et chauffée', 'Confortable en toute saison'),
+          ('Espace détente', 'Pour attendre ou se retrouver'), ('Parking privé', '150 places, bus C25 à proximité')]
+    eqs = ''.join(f'<li class="rv-up"><span class="eq-n">{i+1:02d}</span><h3>{a}</h3><p>{b}</p></li>' for i, (a, b) in enumerate(eq))
+    forms = [('Ponctuelle', 'un atelier, un stage', "Une journée, une soirée ou quelques heures pour un événement, une répétition ou un stage."),
+             ('Régulière', 'chaque semaine', "Le même créneau toutes les semaines pour vos cours ou vos consultations."),
+             ('À la saison', "toute l'année", "Un créneau réservé de septembre à juin, pour organiser votre saison sereinement.")]
+    fcards = ''.join(f'<li class="price rv-up"><h3 class="t-h2">{a}</h3><p class="t-sub">{b}</p><p>{c}</p><p class="rent-quote">Sur devis</p></li>' for a, b, c in forms)
+    body = head('Location de salle à Saint-Priest - associations, professionnels | Origin Swing', AUDIT[p]['desc'], p, '', ldj) + hero + facts + f'''
+<section class="sec" id="salle">
+  <div class="wrap split rent-split">
+    <div class="split-txt">
+      {lab('La salle')}
+      <h2 class="t-title rv">UN LIEU POUR</h2>
+      <p class="t-sub rv">vos cours et ateliers</p>
+      <p class="sec-lead rv">Vous cherchez un lieu pour vos cours, ateliers ou entraînements ? Nos deux salles de 150 m² chacune sont entièrement équipées et parfaitement adaptées aux associations, cours de danse, sports ou pratiques de bien-être.</p>
+      <p class="rv">C'est ici que nous donnons nos cours de danse swing chaque semaine. Vos adhérents profitent aussi des vestiaires avec 18 douches et d'un espace détente, dans un bâtiment climatisé et chauffé.</p>
+      <p class="rv"><a class="btn btn-blue" href="{D}">Demander un devis</a> <a class="btn btn-line" href="tel:+33763418803">07 63 41 88 03</a></p>
+    </div>
+    <div class="rent-media rv-up">
+      <figure class="rent-v1"><video src="{R}media/v-c4.mp4" poster="{R}media/v-c4.jpg" muted loop playsinline preload="none" class="inview"></video></figure>
+      <figure class="rent-v2"><video src="{R}media/v-c2.mp4" poster="{R}media/v-c2.jpg" muted loop playsinline preload="none" class="inview"></video></figure>
+    </div>
+  </div>
+</section>
+<section class="sec rent-who-sec" id="pour-qui">
+  <div class="wrap">
+    <header class="sec-hd">
+      {lab('Pour qui ?')}
+      <h2 class="t-title rv">DEUX USAGES</h2>
+      <p class="t-sub rv">un même lieu</p>
+    </header>
+    <div class="rent-who-grid">{wcards}</div>
+  </div>
+</section>
+<section class="sec rent-eq-sec" id="equipements">
+  <div class="wrap">
+    <header class="sec-hd">
+      {lab('Équipements')}
+      <h2 class="t-title rv">TOUT EST PRET</h2>
+      <p class="t-sub rv">il ne manque que vous</p>
+    </header>
+    <ul class="rent-eq">{eqs}</ul>
+  </div>
+</section>
+<section class="sec" id="formules">
+  <div class="wrap">
+    <header class="sec-hd">
+      {lab('Formules')}
+      <h2 class="t-title rv">A VOTRE RYTHME</h2>
+      <p class="t-sub rv">trois façons de louer</p>
+      <p class="sec-lead rv">Dites-nous l'activité, le nombre de personnes et les créneaux souhaités : on vous répond rapidement avec les disponibilités et un devis.</p>
+    </header>
+    <ul class="price-list">{fcards}</ul>
+  </div>
+</section>
+<section class="sec faq-sec" id="questions">
+  <div class="wrap faq-grid">
+    <header class="sec-hd">
+      {lab('Questions')}
+      <h2 class="t-title rv">BON A SAVOIR</h2>
+      <p class="t-sub rv">avant de réserver</p>
+      <p class="rv"><a class="btn btn-blue" href="{D}">Faire ma demande</a></p>
+    </header>
+    <div class="faq">{faq}</div>
+  </div>
+</section>
+''' + cta('Envie de danser aussi ? Découvrez nos cours de danse swing à Saint-Priest.') + TAIL
+    write(p, body)
+
 def page_404():
     body = head('Page introuvable | Origin Swing', "Cette page n'existe pas ou a changé d'adresse.", '404', '/', '') + phero(
         'Page introuvable', 'FAUX PAS', 'ça arrive aux meilleurs', [], "Cette page n'existe pas ou a changé d'adresse. Reprenez le rythme depuis l'accueil.") + '''
@@ -870,10 +987,7 @@ if __name__ == '__main__':
         'Technique, style, musicalité ou préparation de compétition : un suivi sur mesure avec nos professeurs.', SITE + 'cours-particulier/', cp_filter,
         extra=f'''<div class="cp-book"><p>Pour réserver, contactez directement l'école en précisant le professeur et vos disponibilités.</p><p><a class="btn btn-blue" href="{{{{R}}}}contact/?demande=particulier#formulaire">Demander un cours</a> <a class="btn btn-line" href="tel:+33763418803">07 63 41 88 03</a></p></div>''',
         crname='Cours particulier')
-    page_simple('location-salle/', 'Location de salle à Saint-Priest - associations, professionnels | Origin Swing',
-        AUDIT['location-salle/']['desc'], 'Location de salle à Saint-Priest', 'LOUER UNE SALLE', 'deux salles de 150 m²',
-        'Pour vos cours annuels, ateliers, entraînements ou consultations : des salles équipées son, lumière et micro, avec parking privé.', SITE + 'location-salle/',
-        lambda bl: [b for b in bl if b[1] not in ('saison. mois.', 'heure.')], crname='Location de salle')
+    page_salle()
     def ml(bl):
         out = []
         for b in bl:

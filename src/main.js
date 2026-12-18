@@ -275,3 +275,21 @@ addEventListener('load', () => ScrollTrigger.refresh());
   const upd = () => nav.classList.toggle('gone', last.getBoundingClientRect().bottom < 160);
   window.addEventListener('scroll', upd, { passive: true }); upd();
 })();
+
+/* ---------- blog : barre de lecture, sommaire actif, copier le lien ---------- */
+(() => {
+  const bar = document.querySelector('.read-bar span'), art = document.querySelector('.page-article .prose');
+  if (bar && art) {
+    const upd = () => { const r = art.getBoundingClientRect(); const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))); bar.style.transform = `scaleX(${p})`; };
+    addEventListener('scroll', upd, { passive: true }); upd();
+  }
+  const toc = [...document.querySelectorAll('.toc a')];
+  if (toc.length) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { toc.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); } }), { rootMargin: '-20% 0px -70% 0px' });
+    toc.forEach(a => { const h = document.getElementById(a.getAttribute('href').slice(1)); if (h) io.observe(h); });
+    if (matchMedia('(max-width:1000px)').matches) document.querySelector('.toc')?.removeAttribute('open');
+  }
+  document.querySelectorAll('[data-copy-url]').forEach(b => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(location.href.split('#')[0]); b.textContent = 'Lien copié ✓'; setTimeout(() => b.textContent = 'Copier le lien', 2000); } catch (e) {}
+  }));
+})();

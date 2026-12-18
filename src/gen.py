@@ -394,23 +394,55 @@ for p in ARTS:
     META[p] = dict(title=AUDIT[p]['title'], desc=AUDIT[p]['desc'], h1=AUDIT[p]['h1'][0], pub=pub.group(1)[:10] if pub else '2026-05-18',
                    mod=mod.group(1)[:10] if mod else '2026-05-18', img=img, bl=bl, cat=p.split('/')[0], excerpt=first_p)
 
+for _p in META:
+    if META[_p]['h1'] == 'West Coast Swing a Lyon : le guide complet pour debuter chez Origin Swing':
+        META[_p]['h1'] = 'West Coast Swing à Lyon : le guide complet pour débuter chez Origin Swing'
+
 def fdate(iso):
     y, m, d = iso.split('-'); return f'{int(d)} {MONTHS[int(m) - 1]} {y}'
 
-def card(p):
+DANCE_OF = {'west-coast-swing': ('West Coast Swing', 'cours-de-danse/cours-west-coast-swing-saint-priest/', '#E0EB71', '#083C15'),
+            'lindy-hop': ('Lindy Hop', 'cours-de-danse/cours-de-lindy-hop-saint-priest-lyon/', '#F6D0AC', '#5E1B2C'),
+            'boogie-woogie': ('Boogie', 'cours-de-danse/cours-de-boogie-a-saint-priest-lyon/', '#DBF0DF', '#183229'),
+            'solo-jazz': ('Solo Jazz', 'cours-de-danse/solo-jazz-saint-priest/', '#FF8D4E', '#66341D')}
+
+def slug(t):
+    import unicodedata
+    t = unicodedata.normalize('NFKD', re.sub('<[^>]+>', '', html.unescape(t))).encode('ascii', 'ignore').decode().lower()
+    return re.sub('[^a-z0-9]+', '-', t).strip('-')[:60]
+
+def rtime(p):
+    words = sum(len(re.sub('<[^>]+>', ' ', b[1]).split()) for b in META[p]['bl'] if b[0] in ('p', 'li', 'h2', 'h3', 'blockquote'))
+    return max(2, round(words / 200))
+
+def card(p, big=False):
     m = META[p]
     im = f'<img src="{local_media(m["img"][2])}" alt="{esc(m["img"][1])}" loading="lazy">' if m['img'] else f'<img class="pcard-pose" src="{{{{R}}}}img/pose{ARTS.index(p) % 15 + 1}.webp" alt="">'
-    return f'''<li class="pcard"><a href="{{{{R}}}}{p}">
+    return f'''<li class="pcard{' pcard-big' if big else ''}"><a href="{{{{R}}}}{p}">
   <div class="pcard-img">{im}</div>
-  <p class="pcard-meta"><span>{CATS[m["cat"]]}</span><time datetime="{m["pub"]}">{fdate(m["pub"])}</time></p>
+  <div class="pcard-body">
+  <p class="pcard-meta"><span>{CATS[m["cat"]]}</span><time datetime="{m["pub"]}">{fdate(m["pub"])}</time><span>{rtime(p)} min</span></p>
   <h3 class="pcard-t">{esc(m["h1"])}</h3>
   <p class="pcard-x">{esc(m["desc"])}</p>
+  {'<span class="pcard-go">Lire l’article →</span>' if big else ''}
+  </div>
 </a></li>'''
+
+def inline_cta(cat):
+    if cat in DANCE_OF:
+        n, u, c, k = DANCE_OF[cat]
+        t, x, href, lbl = f'Envie d’essayer le {n} ?', 'Cours chaque semaine à Saint-Priest, à 15 minutes de Lyon. Sans partenaire, sans expérience.', '{{R}}' + u, f'Voir les cours de {n}'
+    else:
+        c, k = '#E0EB71', '#083C15'
+        t, x, href, lbl = 'Envie d’essayer ?', 'Quatre danses swing, des cours le mardi et le mercredi soir à Saint-Priest. Sans partenaire, sans expérience.', '{{R}}cours-de-danse/', 'Découvrir les cours'
+    return f'''<aside class="art-cta" style="--c:{c};--k:{k}">
+  <p class="art-cta-t">{t}</p><p class="art-cta-x">{x}</p>
+  <p class="art-cta-b"><a class="btn" href="{href}">{lbl}</a><a class="art-cta-l" href="{{{{R}}}}cours-de-danse/#planning">Voir le planning</a></p>
+</aside>'''
 
 def article(p):
     m = META[p]
     bl = m['bl']
-    # retirer la ligne auteur, et le bloc "Articles connexes" (remplacé par le nôtre)
     out, skip = [], False
     for b in bl:
         if b[0] == 'p' and b[1].startswith('par <a'): continue
@@ -426,22 +458,47 @@ def article(p):
         {"@type": "BlogPosting", "headline": m['h1'], "description": m['desc'], "datePublished": m['pub'], "dateModified": m['mod'],
          "author": {"@type": "Person", "name": "Allan"}, "publisher": {"@id": "https://originswing.fr/#ecole"}, "mainEntityOfPage": SITE + p, **({"image": og} if og else {})},
         BUSINESS, bc_ld([('Blog', 'blog/'), (CATS[cat], f'category/{cat}/'), (m['h1'], p)])]})
-    hero_img = f'<figure class="art-cover"><img src="{local_media(m["img"][2])}" alt="{esc(m["img"][1])}"></figure>' if m['img'] else ''
+    # corps : ancres sur les h2, sommaire, encart au milieu
+    html_body = prose(out)
+    toc, seen = [], set()
+    def anchor(mo):
+        t = mo.group(1); sid = slug(t) or 'partie'
+        while sid in seen: sid += '-2'
+        seen.add(sid); toc.append((sid, re.sub('<[^>]+>', '', t)))
+        return f'<h2 class="t-h2" id="{sid}">{t}</h2>'
+    html_body = re.sub(r'<h2 class="t-h2">(.*?)</h2>', anchor, html_body)
+    if len(toc) >= 3:
+        mid = toc[len(toc) // 2][0]
+        html_body = html_body.replace(f'<h2 class="t-h2" id="{mid}">', inline_cta(cat) + f'\n<h2 class="t-h2" id="{mid}">', 1)
+    toc_html = ''.join(f'<li><a href="#{i}">{esc(html.unescape(t))}</a></li>' for i, t in toc)
+    cover = f'<figure class="art-cover"><img src="{local_media(m["img"][2])}" alt="{esc(m["img"][1])}" fetchpriority="high"></figure>' if m['img'] else f'<figure class="art-cover art-cover-pose"><img src="{{{{R}}}}img/pose{ARTS.index(p) % 15 + 1}.webp" alt=""></figure>'
     related = [q for q in ARTS if q != p and META[q]['cat'] == cat][:2]
     related += [q for q in ARTS if q != p and q not in related][:3 - len(related)]
     body = head(m['title'], m['desc'], p, '', ldj, og, 'page-prose page-article') + f'''
+<div class="read-bar" aria-hidden="true"><span></span></div>
 <section class="phero phero-art" id="top">
-  <div class="wrap">
-    {crumbs(cr)}
-    <p class="art-meta"><a href="{{{{R}}}}category/{cat}/">{CATS[cat]}</a><span>·</span><time datetime="{m["pub"]}">{fdate(m["pub"])}</time><span>·</span><span>par Allan</span></p>
-    <h1 class="art-h1">{esc(m["h1"])}</h1>
+  <div class="wrap art-hero">
+    <div class="art-hero-txt">
+      {crumbs(cr)}
+      <p class="art-meta"><a href="{{{{R}}}}category/{cat}/">{CATS[cat]}</a><span>·</span><time datetime="{m["pub"]}">{fdate(m["pub"])}</time><span>·</span><span>{rtime(p)} min de lecture</span></p>
+      <h1 class="art-h1">{esc(m["h1"])}</h1>
+      <p class="art-lead">{esc(m["desc"])}</p>
+    </div>
+    {cover}
   </div>
 </section>
 <section class="sec prose-sec">
-  <div class="wrap">
-    {hero_img}
+  <div class="wrap art-layout">
+    <aside class="art-side">
+      {'<details class="toc" open><summary>Sommaire</summary><ol>' + toc_html + '</ol></details>' if toc else ''}
+      <div class="art-share"><button type="button" class="chip" data-copy-url>Copier le lien</button></div>
+    </aside>
     <article class="prose">
-{prose(out)}
+{html_body}
+      <footer class="art-author">
+        <img src="{{{{R}}}}img/pose3.webp" alt="" loading="lazy">
+        <div><p class="art-author-n">Allan, Origin Swing</p><p>Professeur et fondateur de l’école de danse swing Origin Swing à Saint-Priest. On se voit sur la piste ?</p></div>
+      </footer>
     </article>
   </div>
 </section>
@@ -460,7 +517,7 @@ def blog_index(cat=None):
     lst = [p for p in ARTS if not cat or META[p]['cat'] == cat]
     lst.sort(key=lambda p: META[p]['pub'], reverse=True)
     chips = '<a class="chip{}" href="{{{{R}}}}blog/">Tous les articles</a>'.format('' if cat else ' on') + ''.join(
-        f'<a class="chip{" on" if c == cat else ""}" href="{{{{R}}}}category/{c}/">{n}</a>' for c, n in CATS.items())
+        f'<a class="chip{" on" if c == cat else ""}" href="{{{{R}}}}category/{c}/">{n} <small>{sum(1 for q in ARTS if META[q]["cat"] == c)}</small></a>' for c, n in CATS.items())
     if cat:
         path, title = f'category/{cat}/', f'{CATS[cat]} : articles du blog | Origin Swing'
         desc = f"Tous les articles du blog Origin Swing sur le thème {CATS[cat]} : conseils, histoire et vie de l'école de danse swing à Saint-Priest, près de Lyon."
@@ -470,12 +527,19 @@ def blog_index(cat=None):
         desc = "Le blog d'Origin Swing : conseils pour débuter la danse swing, histoire du Lindy Hop, West Coast Swing à Lyon et vie de l'école à Saint-Priest."
         hero = phero("Le blog d'Origin Swing", 'LE BLOG', 'trust the flow', [('Blog', '')], "Conseils pour débuter, histoire du swing, pas de danse et vie de l'école.")
     ldj = ld({"@context": "https://schema.org", "@graph": [BUSINESS, {"@type": "Blog" if not cat else "CollectionPage", "name": title, "url": SITE + path}]})
+    feat = '' if cat or not lst else f'<ul class="pcards pcards-feat">{card(lst[0], True)}</ul>'
+    rest = lst if cat else lst[1:]
+    start = [q for q in ARTS if META[q]['cat'] == 'debuter-la-danse-swing']
+    starter = '' if cat else f'''<aside class="blog-start"><p class="blog-start-t">Tu débutes ?</p><p>Commence par ces deux articles : ce qui se passe à ton premier cours, et pourquoi tu n’as pas besoin de venir en couple.</p>
+<p class="blog-start-l">{''.join(f'<a href="{{{{R}}}}{q}">{esc(META[q]["h1"])} →</a>' for q in start)}</p></aside>'''
     body = head(title, desc, path, '', ldj) + hero + f'''
 <section class="sec blog-sec">
   <div class="wrap">
-    <nav class="chips" aria-label="Catégories">{chips}</nav>
+    <nav class="chips chips-scroll" aria-label="Catégories">{chips}</nav>
+    {feat}
+    {starter}
     <ul class="pcards">
-{''.join(card(p) for p in lst)}
+{''.join(card(p) for p in rest)}
     </ul>
   </div>
 </section>

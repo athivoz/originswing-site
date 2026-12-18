@@ -81,6 +81,7 @@ R = """# Anciennes adresses WordPress -> nouvelles pages (301)
 open(DST + '_redirects', 'w').write(R)
 HEADERS_EXTRA = True
 open(DST + '_headers', 'w').write("""/*
+  Access-Control-Allow-Origin: *
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN

@@ -2,3 +2,4 @@ __pycache__/
 .DS_Store
 public/fonts/laomn*
 public/fonts/snell*
+.gist_id

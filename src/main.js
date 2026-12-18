@@ -293,3 +293,24 @@ addEventListener('load', () => ScrollTrigger.refresh());
     try { await navigator.clipboard.writeText(location.href.split('#')[0]); b.textContent = 'Lien copié ✓'; setTimeout(() => b.textContent = 'Copier le lien', 2000); } catch (e) {}
   }));
 })();
+
+/* ---------- vidéos des cours : lecture à l'écran, son à la demande ---------- */
+(() => {
+  const figs = [...document.querySelectorAll('.adv')];
+  if (!figs.length) return;
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    const v = e.target.querySelector('video');
+    if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); }
+    else v.pause();
+  }), { threshold: .35 });
+  figs.forEach(f => {
+    io.observe(f);
+    const b = f.querySelector('.adv-snd'), v = f.querySelector('video');
+    b.addEventListener('click', () => {
+      const on = v.muted;
+      figs.forEach(o => { const ov = o.querySelector('video'); ov.muted = true; o.querySelector('.adv-snd').setAttribute('aria-pressed', 'false'); });
+      v.muted = !on; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Couper le son' : 'Activer le son');
+      if (!v.src) v.src = v.dataset.src; v.play().catch(() => {});
+    });
+  });
+})();

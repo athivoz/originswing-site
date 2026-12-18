@@ -9,6 +9,12 @@
   Content-Type: font/woff2
 /img/*
   Cache-Control: public, max-age=2592000
+/media/ad-lindy.mp4
+  Content-Type: video/mp4
+/media/ad-wcs.mp4
+  Content-Type: video/mp4
+/media/ad-wcs2.mp4
+  Content-Type: video/mp4
 /media/d-boogie.mp4
   Content-Type: video/mp4
 /media/d-lindy.mp4

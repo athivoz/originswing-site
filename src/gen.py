@@ -218,6 +218,29 @@ DANCE = {
 }
 DANCE['boogie']['levels'] = DANCE['lindy']['levels']
 
+
+ADS = {'wcs': ['ad-wcs', 'ad-wcs2'], 'lindy': ['ad-lindy'], 'boogie': ['ad-lindy'], 'solo': ['ad-lindy'], 'all': ['ad-wcs', 'ad-wcs2', 'ad-lindy']}
+def ad_vid(v, cls=''):
+    return (f'<figure class="adv{cls}"><video data-src="{{{{R}}}}media/{v}.mp4" poster="{{{{R}}}}media/{v}.jpg" muted loop playsinline preload="none"></video>'
+            f'<button type="button" class="adv-snd" aria-pressed="false" aria-label="Activer le son"><i></i><span>Son</span></button></figure>')
+def ad_section(k, title='EN VIDEO', sub="l'ambiance des cours"):
+    vids = ADS.get(k, [])
+    if not vids: return ''
+    figs = ''.join(ad_vid(v, ' adv-tall' if v == 'ad-wcs' else '') for v in vids)
+    return f'''<section class="sec ad-sec">
+  <div class="wrap ad-wrap ad-n{len(vids)}">
+    <header class="sec-hd">
+      {{{{LAB:En vidéo}}}}
+      <h2 class="t-title rv">{title}</h2>
+      <p class="t-sub rv">{sub}</p>
+      <p class="sec-lead rv">Tournées pendant nos cours à Saint-Priest et au Grand Hôtel-Dieu : des débutants, des profs, et beaucoup de sourires. Active le son pour la musique.</p>
+      <p class="rv"><a class="btn btn-blue" href="#niveaux">Trouver mon cours</a></p>
+    </header>
+    <div class="ad-vids">{figs}</div>
+  </div>
+</section>
+'''
+
 def dance_page(k):
     d = DANCE[k]
     bl = blocks(d['src'])
@@ -283,6 +306,7 @@ def dance_page(k):
     </div>
   </div>
 </section>
+{ad_section(k)}
 
 <section class="sec levels" id="niveaux">
   <div class="wrap">
@@ -616,6 +640,7 @@ def page_cours():
     </div>
   </div>
 </section>
+{ad_section('all', 'EN VIDEO', 'trois minutes de swing').replace('href="#niveaux"', 'href="#planning"').replace('Trouver mon cours', 'Voir le planning')}
 <section class="sec choose" id="choisir">
   <div class="wrap">
     <header class="sec-hd">

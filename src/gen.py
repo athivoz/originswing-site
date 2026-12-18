@@ -272,7 +272,7 @@ def dance_page(k):
     body = head(d['title'], d['desc'], d['path'], '', ldj, url.replace(d['path'], '') + f"media/{d['video']}.jpg", 'page-dance') + f'''
 <section class="hero hero-page" id="top">
   <div class="hero-media" id="heroMedia">
-    <video src="{{{{R}}}}media/{d['video']}.mp4?v=2" poster="{{{{R}}}}media/{d['video']}.jpg?v=2" autoplay muted loop playsinline></video>
+    <video src="{{{{R}}}}media/{d['video']}.mp4?v=3" poster="{{{{R}}}}media/{d['video']}.jpg?v=3" autoplay muted loop playsinline></video>
   </div>
   <div class="hero-txt">
     {crumbs(cr)}

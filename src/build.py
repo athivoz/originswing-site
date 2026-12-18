@@ -67,7 +67,7 @@ TEAM = [
 ]
 def team(only=None):
     T = [t for t in TEAM if not only or t[0] in only]
-    return '\n'.join(f'''<li class="prof"><div class="prof-img"><img src="{{{{R}}}}img/team-{k}.webp" alt="Caricature de {n}" loading="lazy"></div><p class="prof-n">{n}</p><p class="prof-d">{d}</p></li>''' for k, n, d in T)
+    return '\n'.join(f'''<li class="prof"><div class="prof-img"><img src="{{{{R}}}}img/team-{k}.webp?v=2" alt="Caricature de {n}" loading="lazy"></div><p class="prof-n">{n}</p><p class="prof-d">{d}</p></li>''' for k, n, d in T)
 
 def frieze():
     poses = ''.join(f'<img src="{{{{R}}}}img/pose{i}.webp" alt="" loading="lazy">' for i in range(1, 16))

@@ -48,6 +48,7 @@ R = """# Anciennes adresses WordPress -> nouvelles pages (301)
 /wp-sitemap.xml /sitemap.xml 301
 """
 open(DST + '_redirects', 'w').write(R)
+HEADERS_EXTRA = True
 open(DST + '_headers', 'w').write("""/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
@@ -60,3 +61,8 @@ open(DST + '_headers', 'w').write("""/*
   Cache-Control: public, max-age=2592000
 """)
 n = sum(len(f) for _, _, f in os.walk(DST)); print('fichiers', n)
+
+# types MIME explicites (Direct Upload ne les déduit pas toujours)
+import glob as _g
+_x=['/fonts/*\n  Content-Type: font/woff2']+[f'/media/{os.path.basename(m)}\n  Content-Type: video/mp4' for m in sorted(_g.glob(DST+'media/*.mp4'))]+['/wp-content/uploads/2026/05/Planning-Origin-Swing-2026-2027.pdf\n  Content-Type: application/pdf']
+open(DST+'_headers','a').write('\n'.join(_x)+'\n')

@@ -1,0 +1,253 @@
+(() => {
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const ok = typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const INSCRIPTION = 'https://app.dansemanager.fr/inscription/origin-swing/saison-2026-2027';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- Lenis ---------- */
+let lenis = null;
+if (ok && !reduce && typeof Lenis !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger);
+  lenis = new Lenis({ lerp: .11 });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(t => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+} else if (ok) gsap.registerPlugin(ScrollTrigger);
+
+const goTo = (target) => {
+  const el = typeof target === 'string' ? $(target) : target;
+  if (!el) return;
+  if (lenis) lenis.scrollTo(el, { offset: -70, duration: 1.3 });
+  else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+};
+/* maquette : pages pas encore dessinées */
+const toast = $('#toast'); let tt;
+$$('[data-soon]').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault();
+  toast.textContent = 'Maquette : cette page reprendra le modèle de la page West Coast Swing, à la même adresse que sur le site actuel.';
+  toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toast.classList.toggle('on', false), 3800);
+}));
+$$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+  const id = a.getAttribute('href');
+  if (id.length < 2 || !$(id)) return;
+  e.preventDefault(); closeMenu(); goTo(id);
+}));
+
+/* ---------- flipbook : les danseurs de la charte dans le O ---------- */
+const ROOT = document.documentElement.dataset.root || '';
+const POSES = Array.from({ length: 15 }, (_, i) => `${ROOT}img/pose${i + 1}.webp`);
+POSES.forEach(src => { const i = new Image(); i.src = src; });
+let pi = 0;
+const flip = () => {
+  pi = (pi + 1) % POSES.length;
+  $$('.logo-pose,.emb-pose').forEach(im => im.setAttribute('href', POSES[pi]));
+};
+if (!reduce) setInterval(flip, 520);
+
+/* étapes : 3 poses qui s'enchaînent au survol */
+$$('.step-pose').forEach(box => {
+  const list = box.dataset.poses.split(',');
+  const img = $('img', box); let k = 0, t = null;
+  const go = () => { k = (k + 1) % list.length; img.src = `${ROOT}img/pose${list[k]}.webp`; };
+  box.parentElement.addEventListener('mouseenter', () => { if (!t) t = setInterval(go, 380); });
+  box.parentElement.addEventListener('mouseleave', () => { clearInterval(t); t = null; });
+});
+
+/* ---------- header ---------- */
+const hd = $('#hd');
+let lastY = 0;
+const onScroll = () => {
+  const y = window.scrollY;
+  const heroH = ($('.hero, .phero')?.offsetHeight || 200) - 80;
+  hd.classList.toggle('solid', y > heroH || hd.classList.contains('open'));
+  hd.classList.toggle('hide', y > lastY && y > heroH + 200 && !hd.classList.contains('open'));
+  lastY = y;
+};
+addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+/* menu mobile */
+const burger = $('#burger'), mnav = $('#mnav');
+function closeMenu() { if (!burger) return; burger.setAttribute('aria-expanded', 'false'); mnav.hidden = true; hd.classList.remove('open'); onScroll(); }
+burger.addEventListener('click', () => {
+  const open = burger.getAttribute('aria-expanded') !== 'true';
+  burger.setAttribute('aria-expanded', open); mnav.hidden = !open; hd.classList.toggle('open', open); onScroll();
+  if (open && ok && !reduce) gsap.from('.mnav li, .mnav-act', { y: 14, opacity: 0, stagger: .04, duration: .5, ease: 'power3.out' });
+});
+addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+
+/* lien actif dans le menu */
+const navLinks = $$('.nav a').filter(a => a.getAttribute('href').startsWith('#'));
+const secs = navLinks.map(a => $(a.getAttribute('href')));
+const io = new IntersectionObserver(es => es.forEach(en => {
+  if (en.isIntersecting) navLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id));
+}), { rootMargin: '-45% 0px -50% 0px' });
+secs.forEach(s => s && io.observe(s));
+
+/* vidéos : lecture seulement à l'écran */
+const vio = new IntersectionObserver(es => es.forEach(en => {
+  const v = en.target;
+  if (en.isIntersecting) { if (v.preload === 'none') v.preload = 'auto'; v.play().catch(() => {}); } else v.pause();
+}), { rootMargin: '120px' });
+$$('video.inview').forEach(v => vio.observe(v));
+
+/* ---------- planning ---------- */
+const COURSES = [
+  ['Mardi', '19h15', '20h15', 'West Coast Swing', 'Débutant', 'deb', 'Alex & Allan', 'Tonic', 'ok'],
+  ['Mardi', '19h15', '20h15', 'West Coast Swing', 'Perfectionnement 1', 'coa', 'Dianéva & Teddy', 'Zen', 'full'],
+  ['Mardi', '20h15', '21h15', 'West Coast Swing', 'Avancé', 'exp', 'Alex & Allan', 'Zen', 'full'],
+  ['Mardi', '20h15', '21h15', 'West Coast Swing', 'Intermédiaire', 'int', 'Dianéva & Teddy', 'Tonic', 'full'],
+  ['Mardi', '21h15', '22h15', 'West Coast Swing', 'Inter / Avancé', 'ava', 'Dianéva & Teddy', 'Tonic', '4'],
+  ['Mardi', '21h15', '22h15', 'West Coast Swing', 'Perfectionnement 2', 'coa', 'Alex & Allan', 'Zen', 'full'],
+  ['Mercredi', '19h15', '20h15', 'Lindy Hop / Boogie', 'Débutant', 'deb', 'Alexandra & Fred', 'Zen', 'ok'],
+  ['Mercredi', '20h15', '21h15', 'Solo Jazz', 'Tous niveaux', 'all', 'Fred', 'Zen', 'ok'],
+  ['Mercredi', '20h15', '21h15', 'West Coast Swing', 'Débutant', 'deb', 'Camille & Vincent', 'Tonic', 'ok'],
+  ['Mercredi', '21h15', '22h15', 'Lindy Hop / Boogie', 'Inter / Avancé', 'ava', 'Alexandra & Fred', 'Zen', 'ok'],
+  ['Mercredi', '21h15', '22h15', 'West Coast Swing', 'Intermédiaire', 'int', 'Camille & Vincent', 'Tonic', 'ok'],
+];
+const LVL = { deb: ['#E0EB71', '#083C15'], int: ['#DBF0DF', '#183229'], ava: ['#F6D0AC', '#5E1B2C'], exp: ['#FF8D4E', '#66341D'], coa: ['#F8F3ED', '#524A47'], all: ['#1D54A0', '#F8EFDA'] };
+let fDance = 'all';
+function renderPlan(animate) {
+  if (!$('#planDays')) return;
+  $('#planDays').innerHTML = ['Mardi', 'Mercredi'].map(d => {
+    const list = COURSES.filter(c => c[0] === d && (fDance === 'all' || c[3] === fDance));
+    const rows = list.map(c => {
+      const [bg, ink] = LVL[c[5]];
+      const st = c[8] === 'full' ? '<span class="c-st">Complet · liste d\'attente</span>' : c[8] === 'ok' ? '<span class="c-st">Places disponibles</span>' : `<span class="c-st few">Plus que ${esc(c[8])} places</span>`;
+      return `<div class="course"><time>${esc(c[1])}<small>${esc(c[2])}</small></time>
+        <div class="c-name"><b>${esc(c[3])}</b><span>${esc(c[6])} · salle ${esc(c[7])}</span><span class="c-lvl" style="--c:${bg};--k:${ink}">${esc(c[4])}</span></div>
+        <div class="c-act">${st}<a href="${INSCRIPTION}" target="_blank" rel="noopener">${c[8] === 'full' ? 'Liste d\'attente' : 'S\'inscrire'}</a></div></div>`;
+    }).join('');
+    return `<div class="day"><h3>${d}<small>${list.length} cours</small></h3>${rows || '<p class="day-empty">Pas de cours de cette danse ce jour-là.</p>'}</div>`;
+  }).join('');
+  if (animate && ok && !reduce) gsap.from('#planDays .course', { y: 14, opacity: 0, stagger: .035, duration: .55, ease: 'power3.out' });
+}
+const setDance = v => { fDance = v; $$('#fDance .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.v === v)); renderPlan(true); };
+$$('#fDance .chip').forEach(c => c.addEventListener('click', () => setDance(c.dataset.v)));
+$$('[data-dance]').forEach(a => a.addEventListener('click', () => setDance(a.dataset.dance)));
+renderPlan(false);
+
+/* niveaux : ouverture au tap sur mobile */
+$$('.lvl').forEach(l => l.addEventListener('click', () => { $$('.lvl').forEach(x => x.classList.toggle('open', x === l)); }));
+
+/* ---------- footer ---------- */
+const ft = $('[data-ft]');
+if (ft) {
+  const partsFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Paris', weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+  const WD = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  const SLOTS = [[2, 19, 15, 'mardi'], [3, 19, 15, 'mercredi']];
+  const pad = n => String(n).padStart(2, '0');
+  const next = $('[data-next]'), cd = $('[data-cd]');
+  const tick = () => {
+    const p = Object.fromEntries(partsFmt.formatToParts(new Date()).map(x => [x.type, x.value]));
+    const wd = WD[p.weekday], secNow = (+p.hour % 24) * 3600 + +p.minute * 60 + +p.second;
+    let best = null;
+    for (let d = 0; d < 8; d++) for (const [sd, h, m, name] of SLOTS) {
+      const diff = d * 86400 + h * 3600 + m * 60 - secNow;
+      if (sd === (wd + d) % 7 && diff > 0 && (!best || diff < best.diff)) best = { diff, name, h, m };
+    }
+    if (!best) return;
+    const s = best.diff, j = Math.floor(s / 86400), hh = Math.floor(s % 86400 / 3600), mi = Math.floor(s % 3600 / 60);
+    next.textContent = `${best.name} ${best.h}h${pad(best.m)}`;
+    cd.textContent = `dans ${j ? j + ' j ' : ''}${hh} h ${pad(mi)}`;
+  };
+  tick(); setInterval(tick, 30000);
+
+  const mail = $('[data-copy]'), copied = $('[data-copied]');
+  mail.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(mail.dataset.copy); copied.textContent = 'copié ✓'; }
+    catch { location.href = 'mailto:' + mail.dataset.copy; }
+    setTimeout(() => { copied.textContent = 'copier'; }, 2000);
+  });
+  $('[data-top]').addEventListener('click', () => lenis ? lenis.scrollTo(0, { duration: 1.6 }) : scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }));
+  ft.addEventListener('pointermove', e => {
+    const r = ft.getBoundingClientRect();
+    ft.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    ft.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  });
+}
+
+/* ---------- animations ---------- */
+if (!ok || reduce) { $('#intro')?.classList.add('done'); return; }
+
+/* intro : l'emblème, ses danseurs, puis la vidéo s'ouvre */
+const intro = $('#intro');
+if (!intro) {
+  gsap.from('.hero-title .ln>span', { yPercent: 110, duration: 1.1, ease: 'expo.out', delay: .1 });
+  gsap.from('.crumbs, .hero-kicker, .hero-sub, .hero-lead, .hero-cta', { y: 22, opacity: 0, stagger: .07, duration: .9, ease: 'expo.out', delay: .25 });
+  gsap.fromTo('#heroMedia', { clipPath: 'inset(8% 8% 8% 8% round 40px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 1.4, ease: 'expo.inOut' });
+} else {
+document.documentElement.style.overflow = 'hidden';
+const tl = gsap.timeline({ defaults: { ease: 'expo.inOut' }, onComplete: () => { intro.classList.add('done'); document.documentElement.style.overflow = ''; } });
+tl.from('.intro-emb path', { opacity: 0, x: i => (i ? 40 : -40), duration: .9, ease: 'expo.out' })
+  .from('.intro-emb .emb-pose', { opacity: 0, duration: .4 }, '-=.5')
+  .to({}, { duration: .9 })
+  .to('.intro-emb', { scale: 7, opacity: 0, duration: 1.1 }, 'open')
+  .fromTo('#heroMedia', { clipPath: 'inset(42% 46% 42% 46% round 999px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 1.3 }, 'open')
+  .from('.hero-title .ln>span', { yPercent: 110, duration: 1.1, ease: 'expo.out' }, 'open+=.6')
+  .from('.hero-sub, .hero-kicker, .hero-lead, .hero-cta, .hd', { y: 22, opacity: 0, stagger: .07, duration: .9, ease: 'expo.out' }, 'open+=.8');
+/* le fond beige de l'intro disparaît dès l'ouverture */
+tl.call(() => intro.classList.add('see'), null, 'open');
+}
+
+/* hero : la vidéo se resserre au scroll */
+gsap.to('#heroMedia', { scale: 1.08, yPercent: 8, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+gsap.to('.hero-txt', { yPercent: -18, opacity: .2, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'center center', end: 'bottom top', scrub: true } });
+
+/* compteurs */
+$$('[data-count]').forEach(el => {
+  const n = +el.dataset.count; const o = { v: 0 };
+  gsap.to(o, { v: n, duration: 1.4, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true }, onUpdate: () => { el.textContent = Math.round(o.v); } });
+});
+
+/* titres et blocs */
+$$('.sec-hd').forEach(h => {
+  gsap.from($$('.lab, .rv', h), { y: 36, opacity: 0, stagger: .08, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: h, start: 'top 85%' } });
+});
+$$('.steps-list, .price-list, .where-list').forEach(g => {
+  gsap.from($$('.rv-up', g), { y: 60, opacity: 0, stagger: .1, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: g, start: 'top 85%' } });
+});
+$$('.dance').forEach((d, i) => {
+  gsap.from(d, { y: 80, opacity: 0, duration: 1.2, ease: 'expo.out', delay: (i % 2) * .08, scrollTrigger: { trigger: d, start: 'top 90%' } });
+  gsap.from($$('.dance-txt > *', d), { y: 24, opacity: 0, stagger: .05, duration: .9, ease: 'expo.out', scrollTrigger: { trigger: d, start: 'top 70%' } });
+});
+
+/* frise : le logo étendu défile avec le scroll */
+if ($('.fr-track')) gsap.fromTo('.fr-track', { x: () => innerWidth * .15 }, { x: () => -($('.fr-track').scrollWidth - innerWidth * .85), ease: 'none', scrollTrigger: { trigger: '.frieze', start: 'top bottom', end: 'bottom top', scrub: .6, invalidateOnRefresh: true } });
+
+/* niveaux */
+if ($('.lvl')) gsap.from('.lvl', { y: 70, opacity: 0, stagger: .07, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: '.lvl-list', start: 'top 85%' } });
+if ($('.lvl')) gsap.from('.lvl-logo', { rotate: -12, scale: .7, opacity: 0, stagger: .07, duration: 1.2, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.lvl-list', start: 'top 75%' } });
+
+/* planning */
+if ($('#planDays')) ScrollTrigger.create({ trigger: '#planDays', start: 'top 85%', once: true, onEnter: () => gsap.from('#planDays .course', { y: 16, opacity: 0, stagger: .035, duration: .6, ease: 'power3.out' }) });
+
+/* équipe : les autocollants arrivent un par un */
+if ($('.prof')) gsap.from('.prof', { y: 80, rotate: i => (i % 2 ? 6 : -6), opacity: 0, stagger: .07, duration: 1.1, ease: 'back.out(1.4)', scrollTrigger: { trigger: '.team-grid', start: 'top 85%' } });
+$$('.prof-img img').forEach((im, i) => gsap.to(im, { y: -8, rotate: i % 2 ? 1.5 : -1.5, duration: 2 + (i % 3) * .4, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: i * .2 }));
+
+/* vie du club : défilement horizontal des vidéos */
+const mm = gsap.matchMedia();
+if ($('#stories')) mm.add('(min-width: 861px)', () => {
+  const st = $('#stories');
+  gsap.to(st, { x: () => -(st.scrollWidth - innerWidth), ease: 'none', scrollTrigger: { trigger: '.life', start: 'top top', end: () => '+=' + (st.scrollWidth - innerWidth), pin: true, scrub: .6, invalidateOnRefresh: true, anticipatePin: 1 } });
+});
+if ($('.story')) gsap.from('.story', { y: 60, opacity: 0, stagger: .06, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.stories', start: 'top 90%' } });
+
+/* vestiaire : parallaxe */
+$$('.merch-grid img').forEach((im, i) => gsap.fromTo(im, { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: im.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));
+if ($('.merch-grid')) gsap.from('.merch-grid figure', { clipPath: 'inset(100% 0 0 0 round 24px)', stagger: .1, duration: 1.3, ease: 'expo.inOut', scrollTrigger: { trigger: '.merch-grid', start: 'top 80%' } });
+
+/* infos */
+if ($('.infos')) gsap.from('.info-list div, .faq details', { y: 20, opacity: 0, stagger: .05, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: '.infos', start: 'top 75%' } });
+
+/* appel final : l'emblème se referme sur le texte */
+gsap.fromTo('.cta-emb', { scale: 1.6, rotate: -8 }, { scale: .9, rotate: 0, ease: 'none', scrollTrigger: { trigger: '.cta', start: 'top bottom', end: 'bottom bottom', scrub: true } });
+gsap.from('.cta-txt > *', { y: 40, opacity: 0, stagger: .1, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: '.cta', start: 'top 60%' } });
+
+/* footer : apparition douce */
+if ($('.ft')) gsap.from('.ft-ask > *, .ft-nav > div', { y: 24, opacity: 0, duration: .9, stagger: .07, ease: 'power3.out', scrollTrigger: { trigger: '.ft', start: 'top 85%' } });
+
+addEventListener('load', () => ScrollTrigger.refresh());
+})();

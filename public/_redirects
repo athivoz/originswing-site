@@ -1,0 +1,25 @@
+# Anciennes adresses WordPress -> nouvelles pages (301)
+/stages-evenements/ /evenements/ 301
+/evenements/atelier-ragga-dancehall/ /evenements/ 301
+/evenements/atelier-hip-hop/ /evenements/ 301
+/evenements/cours-competition/ /evenements/ 301
+/evenements/categorie/* /evenements/ 301
+/evenements/liste/* /evenements/ 301
+/evenements/mois/* /evenements/ 301
+/evenement/* /evenements/ 301
+/events_category/* /evenements/ 301
+/cours-de-fitness/ /cours-de-danse/ 301
+/book-appointment/ /cours-particulier/ 301
+/my-bookings/ /cours-particulier/ 301
+/cancel-appointment/ /cours-particulier/ 301
+/cancel-payment/ /cours-particulier/ 301
+/appointment-cancellation-confirmation/ /cours-particulier/ 301
+/politique-de-confidentialite/ /mentions-legales/ 301
+/reglement-interieur/ /mentions-legales/ 301
+/author/* /blog/ 301
+/feed/ /blog/ 301
+/comments/feed/ /blog/ 301
+/sitemap_index.xml /sitemap.xml 301
+/page-sitemap.xml /sitemap.xml 301
+/post-sitemap.xml /sitemap.xml 301
+/wp-sitemap.xml /sitemap.xml 301

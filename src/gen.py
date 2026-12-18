@@ -1,0 +1,630 @@
+# Génère toutes les pages du site à partir des contenus actuels d'originswing.fr
+import runpy, re, os, html, json, sys, hashlib, urllib.request
+sys.path.insert(0, '/home/user/tools')
+from extract import blocks
+B = runpy.run_path('/home/user/os-v5/build.py')
+logo, PL, PR, EMB, lab, ld, faq_html, team, BUSINESS = (B[k] for k in ('logo', 'PL', 'PR', 'EMB', 'lab', 'ld', 'faq_html', 'team', 'BUSINESS'))
+HEADER = open('/home/user/os-v5/partials_header.html').read()
+FOOTER = open('/home/user/os-v5/partials_footer.html').read()
+ROOT = '/home/user/os-v5/'
+SITE = 'https://originswing.fr/'
+INSCR = 'https://app.dansemanager.fr/inscription/origin-swing/saison-2026-2027'
+PAGES = []  # (path, lastmod) pour le sitemap
+
+def esc(s): return html.escape(s, quote=True)
+
+# ---------- nettoyage des contenus repris ----------
+def clean(h):
+    h = re.sub(r'<(strong|em|b|i|br)\b[^>]*?(/?)>', r'<\1\2>', h)
+    h = h.replace('<br/>', '<br>')
+    h = re.sub(r'<a href="https?://(www\.)?originswing\.fr/([^"]*)"', lambda m: f'<a href="{{{{R}}}}{m.group(2)}"', h)
+    h = re.sub(r'<a href="(https?://[^"]*)"', r'<a href="\1" target="_blank" rel="noopener"', h)
+    h = re.sub(r'<a>(.*?)</a>', r'\1', h)
+    return h.strip()
+
+def local_media(url):
+    m = re.search(r'originswing\.fr/(wp-content/uploads/[^?#"]+)', url)
+    if not m: return url
+    rel = m.group(1)
+    dst = ROOT + rel
+    if not os.path.exists(dst):
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        try:
+            urllib.request.urlretrieve('https://originswing.fr/' + rel, dst)
+        except Exception as e:
+            print('  ! image', rel, e)
+    return '{{R}}' + rel
+
+def prose(bl, h1_skip=True):
+    out, ul = [], []
+    def flush():
+        if ul: out.append('<ul>' + ''.join(f'<li>{x}</li>' for x in ul) + '</ul>'); ul.clear()
+    for b in bl:
+        t = b[0]
+        if t == 'li': ul.append(clean(b[1])); continue
+        flush()
+        if t == 'h1' and h1_skip: continue
+        if t in ('h2', 'h1'): out.append(f'<h2 class="t-h2">{clean(b[1])}</h2>')
+        elif t in ('h3', 'h4'): out.append(f'<h3>{clean(b[1])}</h3>')
+        elif t == 'p': out.append(f'<p>{clean(b[1])}</p>')
+        elif t == 'blockquote': out.append(f'<blockquote>{clean(b[1])}</blockquote>')
+        elif t == 'img': out.append(f'<figure><img src="{local_media(b[2])}" alt="{esc(b[1])}" loading="lazy"></figure>')
+        elif t == 'btn':
+            href = b[2]
+            if href.startswith('#'): continue
+            href = clean(f'<a href="{href}">')[9:-2] if 'originswing.fr' in href else href
+            ext = '' if href.startswith('{{R}}') else ' target="_blank" rel="noopener"'
+            out.append(f'<p><a class="btn btn-blue" href="{href}"{ext}>{esc(b[1])}</a></p>')
+    flush()
+    return '\n'.join(out)
+
+def section(bl, start, stop_prefixes=()):
+    """Blocs entre le titre qui commence par `start` et le titre suivant."""
+    out, on = [], False
+    for b in bl:
+        if b[0] in ('h1', 'h2', 'h3'):
+            if on: break
+            if b[1].lower().startswith(start.lower()): on = True; continue
+        elif on: out.append(b)
+    return out
+
+# ---------- gabarit ----------
+def head(title, desc, path, R, ldj='', og=None, cls='page-prose'):
+    url = SITE + path
+    ogi = og or SITE + 'media/hero.jpg'
+    return f'''<!DOCTYPE html>
+<html lang="fr" data-root="{{{{R}}}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{ogi}">
+<meta property="og:locale" content="fr_FR">
+<link rel="icon" href="{{{{R}}}}img/os-embleme-imbrique-bleu.svg" type="image/svg+xml">
+<link rel="preload" href="{{{{R}}}}fonts/laomn-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{{{R}}}}fonts/roboto-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{{{R}}}}style.css">
+{f'<script type="application/ld+json">{ldj}</script>' if ldj else ''}
+</head>
+<body class="{cls}">
+{{{{HEADER}}}}
+<main id="main">
+'''
+
+TAIL = '''</main>
+{{FOOTER}}
+<script src="{{R}}vendor/gsap.min.js"></script>
+<script src="{{R}}vendor/ScrollTrigger.min.js"></script>
+<script src="{{R}}vendor/lenis.min.js"></script>
+<script src="{{R}}main.js"></script>
+</body>
+</html>
+'''
+
+def crumbs(items):
+    out = ['<a href="{{H}}">Accueil</a>']
+    for name, href in items:
+        out.append('<span>/</span>' + (f'<a href="{{{{R}}}}{href}">{esc(name)}</a>' if href else f'<span aria-current="page">{esc(name)}</span>'))
+    return '<nav class="crumbs" aria-label="Fil d\'Ariane">' + ''.join(out) + '</nav>'
+
+def bc_ld(items):
+    el = [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": SITE}]
+    for i, (n, href) in enumerate(items):
+        el.append({"@type": "ListItem", "position": i + 2, "name": n, "item": SITE + href})
+    return {"@type": "BreadcrumbList", "itemListElement": el}
+
+def phero(h1, lao, sub, cr, lead=''):
+    return f'''<section class="phero" id="top">
+  <div class="wrap">
+    {crumbs(cr)}
+    <h1><span class="phero-kicker">{h1}</span><span class="t-title">{lao}</span></h1>
+    {f'<p class="t-sub">{sub}</p>' if sub else ''}
+    {f'<p class="phero-lead">{lead}</p>' if lead else ''}
+  </div>
+</section>
+'''
+
+def cta(lead='Inscriptions aux cours de danse swing à Saint-Priest, saison 2026-2027.'):
+    return f'''<section class="cta" id="cta">
+  <div class="cta-emb">{EMB}</div>
+  <div class="cta-txt">
+    <h2 class="t-title">ON DANSE ?</h2>
+    <p class="t-sub">inscriptions ouvertes</p>
+    <p class="cta-lead">{lead}</p>
+    <div class="cta-btns">
+      <a class="btn btn-beige" href="{INSCR}" target="_blank" rel="noopener">Je m'inscris</a>
+      <a class="btn btn-ghost" href="{{{{R}}}}contact/">Une question ?</a>
+    </div>
+  </div>
+</section>
+'''
+
+def write(path, body, lastmod='2026-12-18'):
+    depth = path.count('/')
+    R = '../' * depth
+    H = R + 'index.html' if R else 'index.html'
+    src = body.replace('{{HEADER}}', HEADER).replace('{{FOOTER}}', FOOTER)
+    rep = {'HDCLS': '', 'LOGO': logo(), 'LOGO_FT': logo('logo-giant'), 'EMB': EMB, 'PL': PL, 'PR': PR}
+    for k, v in rep.items(): src = src.replace('{{' + k + '}}', v)
+    src = re.sub(r'\{\{LAB:([^}]+)\}\}', lambda m: lab(m.group(1)), src)
+    src = src.replace('{{R}}', R).replace('{{H}}', H)
+    src = src.replace(' data-soon', '')
+    out = ROOT + path + 'index.html'
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    open(out, 'w').write(src)
+    PAGES.append((path, lastmod))
+    left = src.count('{{')
+    print(f'{path:70s} {len(src):7d} {"!! " + str(left) if left else ""}')
+
+# ---------- pages de danse ----------
+DANCE = {
+ 'lindy': dict(
+   path='cours-de-danse/cours-de-lindy-hop-saint-priest-lyon/', src='https://originswing.fr/cours-de-danse/cours-de-lindy-hop-saint-priest-lyon/',
+   title='Cours de Lindy Hop Saint-Priest - Lyon | Origin Swing',
+   desc="Découvrez la magie du Lindy Hop à Saint-Priest, près de Lyon ! Cours débutant et inter/avancé avec Alexandra & Fred, dans une ambiance joyeuse et bienveillante.",
+   name='Lindy Hop', h1='Cours de Lindy Hop à Saint-Priest - Lyon', lao='LINDY HOP', sub='le swing originel', video='d-lindy',
+   h2='Les cours de Lindy Hop à Saint-Priest (69)', intro_key='Les cours de lindy hop', what='Qu', lyon='Le Lindy Hop et Lyon',
+   tags=['Jazz', 'Swing', 'Big bands', 'Années 30-40', 'Électro swing'],
+   facts=[('2', "niveaux, débutant<br>et inter/avancé"), ('2', 'cours le mercredi<br>soir, 1 h chacun'), ('2', 'professeurs,<br>Alexandra & Fred'), ('15', 'minutes de Lyon<br>Part-Dieu')],
+   levels=[('debutant', 'Débutant', '#E0EB71', '#083C15', "Apprendre les bases du Lindy Hop et du Boogie : construire de solides fondations, découvrir des mouvements variés et devenir autonome pour aller danser en soirée.", 'Aucun prérequis', 'Mercredi 19h15 · Alexandra &amp; Fred'),
+           ('avance', 'Inter / Avancé', '#F6D0AC', '#5E1B2C', "Affiner ta technique, explorer des concepts avancés et enrichir ton répertoire avec des passes et variations complexes, en musique.", '2 ans de pratique et soirées régulières', 'Mercredi 21h15 · Alexandra &amp; Fred')],
+   team=['alexandra', 'fred'], team_t='DEUX PROFS',
+   faq=[("Faut-il un partenaire pour apprendre le Lindy Hop ?", "Non. La plupart des danseurs s'inscrivent seuls et on change de partenaire pendant le cours : c'est même comme ça qu'on progresse le plus vite."),
+        ("Je n'ai jamais dansé, est-ce que je peux commencer ?", "Oui, le cours Débutant du mercredi à 19h15 est fait pour ça : aucun prérequis, on part des pas de base (rock step, triple step) jusqu'au swing out."),
+        ("Combien coûtent les cours de Lindy Hop ?", "290 € la saison pour 1 cours par semaine, 405 € pour 2 cours, 550 € en pass illimité, plus 15 € d'adhésion. -10 % en couple, paiement en 3 fois sans frais, chèques vacances acceptés."),
+        ("Quelle tenue pour un cours de Lindy Hop ?", "Une tenue confortable et des chaussures à semelle lisse (tennis en toile ou en cuir). Évite les baskets de running qui accrochent au sol.")],
+   posts=[('lindy-hop/lindy-hop-lyon-debutant/', 'Guide', 'Lindy Hop à Lyon : par où commencer quand on n’a jamais dansé', 5),
+          ('lindy-hop/histoire-lindy-hop-savoy-ballroom-saint-priest/', 'Histoire', 'L’histoire du Lindy Hop : du Savoy Ballroom à Saint-Priest', 11),
+          ('culture-swing/frankie-manning-pionnier-lindy-hop/', 'Culture', 'Frankie Manning : le légendaire pionnier du Lindy Hop', 12)]),
+ 'boogie': dict(
+   path='cours-de-danse/cours-de-boogie-a-saint-priest-lyon/', src='https://originswing.fr/cours-de-danse/cours-de-boogie-a-saint-priest-lyon/',
+   title='Cours de Boogie à Saint-Priest - Lyon | Origin Swing',
+   desc="Découvrez les cours de Boogie à Saint-Priest, près de Lyon, avec Origin Swing. Une danse rock vintage, fun et dynamique, accessible à tous.",
+   name='Boogie', h1='Cours de Boogie à Saint-Priest - Lyon', lao='BOOGIE', sub='rock, rythme et blues', video='d-boogie',
+   h2='Découvrez les cours de Boogie à Saint-Priest (69)', intro_key='Decouvrez les cours de BOOGIE', what='Qu', lyon='Le Boogie et Lyon',
+   tags=['Boogie-woogie', 'Rock', 'Rhythm and blues', 'Swing', 'Années 40-50'],
+   facts=[('2', "niveaux, débutant<br>et inter/avancé"), ('2', 'cours le mercredi<br>soir, avec le Lindy'), ('2', 'professeurs,<br>Alexandra & Fred'), ('15', 'minutes de Lyon<br>Part-Dieu')],
+   levels=None, team=['alexandra', 'fred'], team_t='DEUX PROFS',
+   faq=[("Boogie ou Lindy Hop, quelle différence ?", "Ce sont deux danses swing cousines. Le Boogie se danse sur des musiques plus rapides, rock et boogie-woogie, avec un jeu de jambes vif. Chez Origin Swing, les deux s'apprennent dans le même cours, le mercredi."),
+        ("Je n'ai jamais dansé, est-ce que je peux commencer ?", "Oui, le cours Débutant du mercredi à 19h15 ne demande aucun prérequis."),
+        ("Faut-il venir en couple ?", "Non, on change de partenaire pendant le cours. Venir en couple donne droit à -10 % sur l'inscription."),
+        ("Combien coûtent les cours de Boogie ?", "290 € la saison pour 1 cours par semaine, 405 € pour 2 cours, 550 € en pass illimité, plus 15 € d'adhésion.")],
+   posts=[('boogie-woogie/boogie-woogie-danse-debuter-lyon/', 'Guide', 'Boogie Woogie : la danse qui donne la pêche (et comment s’y mettre à Lyon)', 4),
+          ('debuter-la-danse-swing/premier-cours-danse-swing-a-quoi-s-attendre/', 'Débuter', 'Premier cours de danse swing : à quoi t’attendre concrètement', 9),
+          ('debuter-la-danse-swing/faut-il-venir-en-couple-debuter-danse-swing/', 'Débuter', 'Faut-il venir en couple pour débuter la danse swing ?', 14)]),
+ 'solo': dict(
+   path='cours-de-danse/solo-jazz-saint-priest/', src='https://originswing.fr/cours-de-danse/solo-jazz-saint-priest/',
+   title='Cours de Solo Jazz à Saint-Priest - Lyon | Origin Swing',
+   desc="Cours de Solo Jazz à Saint-Priest : améliore ton style, ton groove et ta musicalité à travers des routines swing, des variations rythmiques et de l'improvisation.",
+   name='Solo Jazz', h1='Cours de Solo Jazz à Saint-Priest - Lyon', lao='SOLO JAZZ', sub='sans partenaire', video='d-solo',
+   h2='Découvrez les cours de Solo Jazz à Saint-Priest (69)', intro_key='Decouvrez les cours de SOLO JAZZ', what='Qu', lyon='Le Solo Jazz et Lyon',
+   tags=['Charleston', 'Jazz steps', 'Swing', 'Blues', 'Improvisation'],
+   facts=[('1', "cours tous niveaux,<br>sans partenaire"), ('1', 'heure le mercredi<br>à 20h15'), ('1', 'professeur,<br>Fred'), ('15', 'minutes de Lyon<br>Part-Dieu')],
+   levels=[('coaching', 'Tous niveaux', '#1D54A0', '#F8EFDA', "Explore l'énergie du swing en solo ! Apprends à bouger librement, à développer ton style et à vibrer au rythme du jazz, quels que soient ton niveau et ton expérience.", "Aucune expérience nécessaire : motivation, curiosité et envie de bouger suffisent", 'Mercredi 20h15 · Fred')],
+   team=['fred'], team_t='UN PROF',
+   faq=[("Faut-il un partenaire pour le Solo Jazz ?", "Non, c'est tout l'intérêt : le Solo Jazz se danse seul·e, en ligne ou en cercle, et s'intègre ensuite dans les danses à deux."),
+        ("Le Solo Jazz est-il ouvert aux débutants ?", "Oui, le cours du mercredi à 20h15 est tous niveaux, aucune expérience n'est nécessaire."),
+        ("Le Solo Jazz aide-t-il pour le Lindy Hop ?", "Beaucoup : musicalité, jeu de jambes, style et équilibre progressent très vite, et se retrouvent dans le Lindy Hop et le Boogie."),
+        ("Combien coûtent les cours de Solo Jazz ?", "290 € la saison pour 1 cours par semaine, ou +115 € en cours supplémentaire si tu suis déjà une autre danse. Pass illimité à 550 €.")],
+   posts=[('solo-jazz/solo-jazz-5-pas-vintage-soiree-swing/', 'Pas de danse', 'Solo Jazz : 5 pas vintage pour briller en soirée swing', 6),
+          ('culture-swing/frankie-manning-pionnier-lindy-hop/', 'Culture', 'Frankie Manning : le légendaire pionnier du Lindy Hop', 12),
+          ('debuter-la-danse-swing/premier-cours-danse-swing-a-quoi-s-attendre/', 'Débuter', 'Premier cours de danse swing : à quoi t’attendre concrètement', 9)]),
+}
+DANCE['boogie']['levels'] = DANCE['lindy']['levels']
+
+def dance_page(k):
+    d = DANCE[k]
+    bl = blocks(d['src'])
+    intro = [b for b in section(bl, d['intro_key']) if b[0] in ('p',) and len(b[1]) > 60][:3]
+    what = section(bl, d['what'])
+    lyon = section(bl, d['lyon'])
+    hours = section(bl, 'Horaires et inscriptions')
+    lead = clean(next(b[1] for b in bl if b[0] == 'p' and b[1].startswith('Bienvenue')))
+    lead = re.sub(r'<[^>]+>', '', lead)
+    url = SITE + d['path']
+    cr = [('Cours de danse', 'cours-de-danse/'), (d['name'], '')]
+    ldj = ld({"@context": "https://schema.org", "@graph": [BUSINESS,
+        {"@type": "Course", "name": d['h1'], "description": d['desc'], "provider": {"@id": "https://originswing.fr/#ecole"}, "inLanguage": "fr", "url": url},
+        bc_ld([('Cours de danse', 'cours-de-danse/'), (d['name'], d['path'])]),
+        {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in d['faq']]}]})
+    lv = '\n'.join(f'''<li class="lvl" style="--bg:{bg};--ink:{ink}">
+  <span class="lvl-i">0{i+1}</span>
+  <img class="lvl-logo" src="{{{{R}}}}img/os-logo-imbrique-{'beige' if key == 'coaching' and bg == '#1D54A0' else 'couleur-' + key + '-1'}.svg" alt="" loading="lazy">
+  <h3 class="t-h2">{n}</h3>
+  <p>{desc}</p>
+  <p class="lvl-pre">{pre}</p>
+  <p class="lvl-when">{when}</p>
+</li>''' for i, (key, n, bg, ink, desc, pre, when) in enumerate(d['levels']))
+    nlv = len(d['levels'])
+    lv_title = {1: 'TOUS NIVEAUX', 2: '2 NIVEAUX'}[nlv]
+    facts = '\n'.join(f'<li><b data-count="{n}">{n}</b><span>{t}</span></li>' for n, t in d['facts'])
+    tags = ''.join(f'<li>{esc(t)}</li>' for t in d['tags'])
+    posts = '\n'.join(f'<a class="post" href="{{{{R}}}}{p}"><img src="{{{{R}}}}img/pose{im}.webp" alt=""><span><small>{c}</small>{esc(t)}</span></a>' for p, c, t, im in d['posts'])
+    body = head(d['title'], d['desc'], d['path'], '', ldj, url.replace(d['path'], '') + f"media/{d['video']}.jpg", 'page-dance') + f'''
+<section class="hero hero-page" id="top">
+  <div class="hero-media" id="heroMedia">
+    <video src="{{{{R}}}}media/{d['video']}.mp4" poster="{{{{R}}}}media/{d['video']}.jpg" autoplay muted loop playsinline></video>
+  </div>
+  <div class="hero-txt">
+    {crumbs(cr)}
+    <h1><span class="hero-kicker">{d['h1']}</span><span class="t-title hero-title"><span class="ln"><span>{d['lao']}</span></span></span></h1>
+    <p class="t-sub hero-sub">{d['sub']}</p>
+    <p class="hero-lead">{lead}</p>
+    <div class="hero-cta">
+      <a class="btn btn-beige" href="{INSCR}" target="_blank" rel="noopener">Je m'inscris</a>
+      <a class="btn btn-ghost" href="#niveaux">Voir les cours</a>
+    </div>
+  </div>
+</section>
+
+<section class="facts" aria-label="L'essentiel">
+  <ul class="wrap facts-in">
+{facts}
+  </ul>
+</section>
+
+<section class="sec intro-dance">
+  <div class="wrap split">
+    <header class="sec-hd">
+      {{{{LAB:La danse}}}}
+      <h2 class="t-title rv">{d['lao']}</h2>
+      <p class="t-sub rv">trust the beat</p>
+    </header>
+    <div class="split-txt rv">
+      <h2 class="t-h2">{d['h2']}</h2>
+      {''.join(f'<p>{clean(b[1])}</p>' for b in intro)}
+      <ul class="tags tags-blue">{tags}</ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec levels" id="niveaux">
+  <div class="wrap">
+    <header class="sec-hd">
+      {{{{LAB:Saison 2026-2027}}}}
+      <h2 class="t-title rv">{lv_title}</h2>
+      <p class="t-sub rv">cours hebdomadaires</p>
+      <p class="sec-lead rv">Les cours ont lieu chaque mercredi soir à Saint-Priest. Vous hésitez sur votre niveau ? Les profs vous orientent vers le groupe qui vous correspond.</p>
+    </header>
+    <ul class="lvl-list lvl-list-wcs lvl-n{nlv}">
+{lv}
+    </ul>
+    <div class="lvl-cta">
+      <a class="btn btn-blue" href="{INSCR}" target="_blank" rel="noopener">Choisir mon cours</a>
+      <a class="link" href="{{{{H}}}}#planning">Tout le planning <i>→</i></a>
+    </div>
+  </div>
+</section>
+
+<section class="sec team" id="profs">
+  <div class="wrap">
+    <header class="sec-hd">
+      {{{{LAB:Les professeurs}}}}
+      <h2 class="t-title rv">{d['team_t']}</h2>
+      <p class="t-sub rv">passionnés et compétiteurs</p>
+    </header>
+    <ul class="team-grid team-grid-3">
+{team(d['team'])}
+    </ul>
+  </div>
+</section>
+
+<section class="sec where">
+  <div class="wrap">
+    <header class="sec-hd">
+      {{{{LAB:À 15 minutes de Lyon}}}}
+      <h2 class="t-title rv">VENIR DANSER</h2>
+      <p class="t-sub rv">où danser à lyon</p>
+    </header>
+    <h2 class="t-h2 where-h">Où danser le {d['name']} à Lyon ?</h2>
+    <ol class="where-list">
+      <li class="rv-up"><span class="step-n">01</span><h3 class="t-h2">Où nous trouver</h3><p>Origin Swing<br>4 rue des Alouettes<br>69800 Saint-Priest, Métropole de Lyon</p></li>
+      <li class="rv-up"><span class="step-n">02</span><h3 class="t-h2">Comment venir</h3><p>15 min depuis Lyon Part-Dieu en voiture (A43)<br>20 min en TCL (tram T2 + bus)<br>Parking privé gratuit, 150 places</p></li>
+      <li class="rv-up"><span class="step-n">03</span><h3 class="t-h2">Nos locaux</h3><p>300 m² de salles dédiées<br>Deux salles équipées<br>Vestiaires, douches et espace détente</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec infos" id="faq">
+  <div class="wrap infos-in">
+    <header class="sec-hd">
+      {{{{LAB:FAQ}}}}
+      <h2 class="t-title rv">VOS QUESTIONS</h2>
+      <p class="t-sub rv">{d['name'].lower()} à lyon</p>
+      <h2 class="t-h2 sr">FAQ : {d['name']} à Lyon</h2>
+    </header>
+    <div class="faq">
+{faq_html(d['faq'])}
+    </div>
+  </div>
+</section>
+
+<section class="sec learn">
+  <div class="wrap learn-in">
+    <article class="learn-txt">
+      <h2 class="t-h2">Qu'est-ce que le {d['name']} ?</h2>
+      {''.join(f'<p>{clean(b[1])}</p>' for b in what if b[0] == 'p')}
+      <h2 class="t-h2">{d['lyon']}</h2>
+      {''.join(f'<p>{clean(b[1])}</p>' for b in lyon if b[0] == 'p')}
+      <h2 class="t-h2">Horaires et inscriptions</h2>
+      <p>Nos cours de {d['name']} à Saint-Priest ont lieu chaque semaine. Consultez le <a href="{{{{H}}}}#planning">planning des cours</a> pour connaître les horaires exacts et inscrivez-vous en ligne.</p>
+    </article>
+    <aside class="learn-side">
+      <h2 class="t-h2">Pour aller plus loin</h2>
+{posts}
+    </aside>
+  </div>
+</section>
+''' + cta(f"Inscriptions aux cours de {d['name']} à Saint-Priest, saison 2026-2027.") + TAIL
+    write(d['path'], body)
+
+# ---------- blog ----------
+ARTS = [
+ 'west-coast-swing/west-coast-swing-a-lyon-le-guide-complet-pour-debuter-chez-origin-swing/',
+ 'lindy-hop/lindy-hop-lyon-debutant/',
+ 'boogie-woogie/boogie-woogie-danse-debuter-lyon/',
+ 'solo-jazz/solo-jazz-5-pas-vintage-soiree-swing/',
+ 'debuter-la-danse-swing/premier-cours-danse-swing-a-quoi-s-attendre/',
+ 'debuter-la-danse-swing/faut-il-venir-en-couple-debuter-danse-swing/',
+ 'lindy-hop/histoire-lindy-hop-savoy-ballroom-saint-priest/',
+ 'culture-swing/frankie-manning-pionnier-lindy-hop/',
+ 'vie-de-lecole/origin-swing-notre-vision-danse-swing-saint-priest/',
+]
+CATS = {'west-coast-swing': 'West Coast Swing', 'lindy-hop': 'Lindy Hop', 'boogie-woogie': 'Boogie Woogie', 'solo-jazz': 'Solo Jazz',
+        'debuter-la-danse-swing': 'Conseils débutants', 'culture-swing': 'Culture & histoire du swing', 'vie-de-lecole': "Vie de l'école"}
+AUDIT = {r['url'].replace(SITE, ''): r for r in json.load(open('/tmp/os/seo/audit.json'))}
+MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']
+
+def raw(u): return open('/tmp/os/seo/pages/' + hashlib.md5(u.encode()).hexdigest() + '.html', errors='ignore').read()
+
+META = {}
+for p in ARTS:
+    s = raw(SITE + p)
+    pub = re.search(r'article:published_time" content="([^"]+)', s)
+    mod = re.search(r'article:modified_time" content="([^"]+)', s)
+    bl = blocks(SITE + p)
+    img = next((b for b in bl if b[0] == 'img'), None)
+    first_p = next((re.sub('<[^>]+>', '', b[1]) for b in bl if b[0] == 'p' and len(b[1]) > 80 and not b[1].startswith('par ')), '')
+    META[p] = dict(title=AUDIT[p]['title'], desc=AUDIT[p]['desc'], h1=AUDIT[p]['h1'][0], pub=pub.group(1)[:10] if pub else '2026-05-18',
+                   mod=mod.group(1)[:10] if mod else '2026-05-18', img=img, bl=bl, cat=p.split('/')[0], excerpt=first_p)
+
+def fdate(iso):
+    y, m, d = iso.split('-'); return f'{int(d)} {MONTHS[int(m) - 1]} {y}'
+
+def card(p):
+    m = META[p]
+    im = f'<img src="{local_media(m["img"][2])}" alt="{esc(m["img"][1])}" loading="lazy">' if m['img'] else f'<img class="pcard-pose" src="{{{{R}}}}img/pose{ARTS.index(p) % 15 + 1}.webp" alt="">'
+    return f'''<li class="pcard"><a href="{{{{R}}}}{p}">
+  <div class="pcard-img">{im}</div>
+  <p class="pcard-meta"><span>{CATS[m["cat"]]}</span><time datetime="{m["pub"]}">{fdate(m["pub"])}</time></p>
+  <h3 class="pcard-t">{esc(m["h1"])}</h3>
+  <p class="pcard-x">{esc(m["desc"])}</p>
+</a></li>'''
+
+def article(p):
+    m = META[p]
+    bl = m['bl']
+    # retirer la ligne auteur, et le bloc "Articles connexes" (remplacé par le nôtre)
+    out, skip = [], False
+    for b in bl:
+        if b[0] == 'p' and b[1].startswith('par <a'): continue
+        if b[0] in ('h2', 'h1') and 'Articles connexes' in b[1]: skip = True; continue
+        if skip and b[0] == 'h2': skip = False
+        if not skip: out.append(b)
+    first_img = out.index(m['img']) if m['img'] in out else -1
+    if first_img >= 0: out.pop(first_img)
+    cat = m['cat']
+    cr = [('Blog', 'blog/'), (CATS[cat], f'category/{cat}/'), (m['h1'][:48] + ('…' if len(m['h1']) > 48 else ''), '')]
+    og = SITE + local_media(m['img'][2]).replace('{{R}}', '') if m['img'] else None
+    ldj = ld({"@context": "https://schema.org", "@graph": [
+        {"@type": "BlogPosting", "headline": m['h1'], "description": m['desc'], "datePublished": m['pub'], "dateModified": m['mod'],
+         "author": {"@type": "Person", "name": "Allan"}, "publisher": {"@id": "https://originswing.fr/#ecole"}, "mainEntityOfPage": SITE + p, **({"image": og} if og else {})},
+        BUSINESS, bc_ld([('Blog', 'blog/'), (CATS[cat], f'category/{cat}/'), (m['h1'], p)])]})
+    hero_img = f'<figure class="art-cover"><img src="{local_media(m["img"][2])}" alt="{esc(m["img"][1])}"></figure>' if m['img'] else ''
+    related = [q for q in ARTS if q != p and META[q]['cat'] == cat][:2]
+    related += [q for q in ARTS if q != p and q not in related][:3 - len(related)]
+    body = head(m['title'], m['desc'], p, '', ldj, og, 'page-prose page-article') + f'''
+<section class="phero phero-art" id="top">
+  <div class="wrap">
+    {crumbs(cr)}
+    <p class="art-meta"><a href="{{{{R}}}}category/{cat}/">{CATS[cat]}</a><span>·</span><time datetime="{m["pub"]}">{fdate(m["pub"])}</time><span>·</span><span>par Allan</span></p>
+    <h1 class="art-h1">{esc(m["h1"])}</h1>
+  </div>
+</section>
+<section class="sec prose-sec">
+  <div class="wrap">
+    {hero_img}
+    <article class="prose">
+{prose(out)}
+    </article>
+  </div>
+</section>
+<section class="sec related">
+  <div class="wrap">
+    <header class="sec-hd">{{{{LAB:À lire aussi}}}}<h2 class="t-title">CONTINUE</h2><p class="t-sub">l'exploration du swing</p></header>
+    <ul class="pcards">
+{''.join(card(q) for q in related)}
+    </ul>
+  </div>
+</section>
+''' + cta() + TAIL
+    write(p, body, m['mod'])
+
+def blog_index(cat=None):
+    lst = [p for p in ARTS if not cat or META[p]['cat'] == cat]
+    lst.sort(key=lambda p: META[p]['pub'], reverse=True)
+    chips = '<a class="chip{}" href="{{{{R}}}}blog/">Tous les articles</a>'.format('' if cat else ' on') + ''.join(
+        f'<a class="chip{" on" if c == cat else ""}" href="{{{{R}}}}category/{c}/">{n}</a>' for c, n in CATS.items())
+    if cat:
+        path, title = f'category/{cat}/', f'{CATS[cat]} : articles du blog | Origin Swing'
+        desc = f"Tous les articles du blog Origin Swing sur le thème {CATS[cat]} : conseils, histoire et vie de l'école de danse swing à Saint-Priest, près de Lyon."
+        hero = phero(f'Articles : {CATS[cat]}', 'LE BLOG', CATS[cat].lower(), [('Blog', 'blog/'), (CATS[cat], '')])
+    else:
+        path, title = 'blog/', "Blog danse swing : conseils, histoire, vie de l'école | Origin Swing"
+        desc = "Le blog d'Origin Swing : conseils pour débuter la danse swing, histoire du Lindy Hop, West Coast Swing à Lyon et vie de l'école à Saint-Priest."
+        hero = phero("Le blog d'Origin Swing", 'LE BLOG', 'trust the flow', [('Blog', '')], "Conseils pour débuter, histoire du swing, pas de danse et vie de l'école.")
+    ldj = ld({"@context": "https://schema.org", "@graph": [BUSINESS, {"@type": "Blog" if not cat else "CollectionPage", "name": title, "url": SITE + path}]})
+    body = head(title, desc, path, '', ldj) + hero + f'''
+<section class="sec blog-sec">
+  <div class="wrap">
+    <nav class="chips" aria-label="Catégories">{chips}</nav>
+    <ul class="pcards">
+{''.join(card(p) for p in lst)}
+    </ul>
+  </div>
+</section>
+''' + cta() + TAIL
+    write(path, body)
+
+# ---------- pages de contenu ----------
+def page_cours():
+    bl = blocks(SITE + 'cours-de-danse/')
+    bl = [b for b in bl if not (b[0] == 'h4' and 'Origin -' in b[1])]
+    p = 'cours-de-danse/'
+    ldj = ld({"@context": "https://schema.org", "@graph": [BUSINESS, bc_ld([('Cours de danse', p)])]})
+    body = head('Cours de danse swing à Saint-Priest | Origin Swing', AUDIT[p]['desc'], p, '', ldj) + phero(
+        'Les cours de danse swing', 'QUATRE DANSES', 'une seule énergie', [('Cours de danse', '')],
+        'West Coast Swing, Lindy Hop, Boogie et Solo Jazz : des cours chaque semaine à Saint-Priest, à 15 minutes de Lyon.') + f'''
+<section class="sec dances dances-page">
+  <div class="wrap">
+    <div class="dance-grid">
+{B['dances']().replace('{{{{R}}}}', '{{R}}')}
+    </div>
+  </div>
+</section>
+<section class="sec prose-sec">
+  <div class="wrap"><article class="prose">
+{prose(bl)}
+  </article></div>
+</section>
+''' + cta() + TAIL
+    write(p, body)
+
+def page_tarifs():
+    p = 'tarifs/'
+    ldj = ld({"@context": "https://schema.org", "@graph": [BUSINESS, bc_ld([('Tarifs', p)]),
+        {"@type": "OfferCatalog", "name": "Tarifs saison 2026-2027", "itemListElement": [
+            {"@type": "Offer", "name": "1 cours par semaine", "price": "290", "priceCurrency": "EUR"},
+            {"@type": "Offer", "name": "Cours supplémentaire", "price": "115", "priceCurrency": "EUR"},
+            {"@type": "Offer", "name": "Pass illimité", "price": "550", "priceCurrency": "EUR"}]}]})
+    body = head('Tarifs des cours de danse swing à Saint-Priest | Origin Swing',
+                "Tarifs saison 2026-2027 : 290 € pour 1 cours par semaine, +115 € par cours supplémentaire, pass illimité à 550 €. -10 % en couple, paiement en 3 fois, chèques vacances.", p, '', ldj) + phero(
+        'Les tarifs', 'UNE SAISON', 'trois formules', [('Tarifs', '')], 'Saison 2026-2027, de septembre à juin. Toutes les danses, tous les niveaux.') + f'''
+<section class="sec prices">
+  <div class="wrap">
+    <ul class="price-list">
+      <li class="price rv-up"><h2 class="t-h2">1 cours par semaine</h2><p class="price-v"><b data-count="290">290</b> €<small>la saison</small></p><p>Une danse, un niveau, toute l'année.</p><a class="btn btn-blue" href="{INSCR}" target="_blank" rel="noopener">M'inscrire</a></li>
+      <li class="price rv-up"><h2 class="t-h2">Cours supplémentaire</h2><p class="price-v">+<b data-count="115">115</b> €<small>par cours</small></p><p>Deux danses, ou deux cours dans la même danse : 405 € pour 2 cours par semaine.</p><a class="btn btn-blue" href="{INSCR}" target="_blank" rel="noopener">M'inscrire</a></li>
+      <li class="price price-hl rv-up"><h2 class="t-h2">Pass illimité</h2><p class="price-v"><b data-count="550">550</b> €<small>la saison</small></p><p>Tous les cours accessibles à ton niveau, dans toutes les danses.</p><a class="btn btn-beige" href="{INSCR}" target="_blank" rel="noopener">M'inscrire</a></li>
+    </ul>
+    <ul class="price-notes"><li>+ 15 € d'adhésion à l'association</li><li>− 10 % pour une inscription en couple</li><li>Paiement jusqu'à 3 fois sans frais</li><li>Chèques vacances acceptés</li></ul>
+    <p class="price-more">Envie d'un suivi personnalisé ? Découvrez les <a href="{{{{R}}}}cours-particulier/">cours particuliers</a>.</p>
+  </div>
+</section>
+''' + cta() + TAIL
+    write(p, body)
+
+def page_simple(p, title, desc, h1, lao, sub, lead, src_url, filt=None, extra='', crname=None):
+    bl = blocks(src_url)
+    if filt: bl = filt(bl)
+    ldj = ld({"@context": "https://schema.org", "@graph": [BUSINESS, bc_ld([(crname or h1, p)])]})
+    body = head(title, desc, p, '', ldj) + phero(h1, lao, sub, [(crname or h1, '')], lead) + f'''
+<section class="sec prose-sec">
+  <div class="wrap"><article class="prose">
+{prose(bl)}
+  </article>{extra}</div>
+</section>
+''' + cta() + TAIL
+    write(p, body)
+
+def page_contact():
+    p = 'contact/'
+    ldj = ld({"@context": "https://schema.org", "@graph": [BUSINESS, bc_ld([('Contact', p)]), {"@type": "ContactPage", "url": SITE + p}]})
+    maps = 'https://www.google.com/maps/dir//Origin+Swing+-+%C3%89cole+de+danse,+4+Rue+des+Alouettes,+69800+Saint-Priest'
+    body = head('Contact : école de danse Origin Swing à Saint-Priest', "Une question sur les cours de danse swing, les tarifs ou la location de salle ? Contactez Origin Swing : contact@originswing.fr, 07 63 41 88 03, 4 rue des Alouettes à Saint-Priest.", p, '', ldj) + phero(
+        'Contactez-nous', 'ON SE PARLE ?', 'une question', [('Contact', '')], "Cours, tarifs, cours d'essai ou location de salle : écrivez-nous, on répond vite.") + f'''
+<section class="sec contact-sec">
+  <div class="wrap contact-grid">
+    <a class="ccard rv-up" href="mailto:contact@originswing.fr"><span class="step-n">01</span><h2 class="t-h2">Par mail</h2><p>contact@originswing.fr</p></a>
+    <a class="ccard rv-up" href="tel:+33763418803"><span class="step-n">02</span><h2 class="t-h2">Par téléphone</h2><p>07 63 41 88 03</p></a>
+    <a class="ccard rv-up" href="{maps}" target="_blank" rel="noopener"><span class="step-n">03</span><h2 class="t-h2">Adresse</h2><p>Origin Swing, au club EDIFICE Sport<br>4 rue des Alouettes, 69800 Saint-Priest<br><u>Itinéraire</u></p></a>
+    <a class="ccard rv-up" href="https://app.dansemanager.fr/espace/origin-swing" target="_blank" rel="noopener"><span class="step-n">04</span><h2 class="t-h2">Déjà inscrit·e ?</h2><p>Planning, paiements et documents dans votre espace élève.</p></a>
+  </div>
+  <div class="wrap"><article class="prose prose-small">
+    <h2 class="t-h2">Accès</h2>
+    <p>15 minutes depuis Lyon Part-Dieu en voiture par l'A43, 20 minutes en transports en commun (tram T2 puis bus). Parking privé gratuit de 150 places sur place.</p>
+    <p>Siège social de l'association Origin Swing : 50 route de Lyon, 69800 Saint-Priest.</p>
+  </article></div>
+</section>
+''' + TAIL
+    write(p, body)
+
+def page_events():
+    p = 'evenements/'
+    ldj = ld({"@context": "https://schema.org", "@graph": [BUSINESS, bc_ld([('Soirées & stages', p)])]})
+    body = head('Soirées et stages de danse swing à Lyon | Origin Swing', "Soirées West Coast Swing et Lindy Hop, stages, workshops et portes ouvertes à Saint-Priest, près de Lyon : l'agenda des événements Origin Swing.", p, '', ldj) + phero(
+        'Soirées et stages de danse swing', 'ON DANSE', 'en soirée', [('Soirées & stages', '')], "Après les cours, on danse. Plusieurs fois par an, Origin Swing organise des soirées, des stages et des portes ouvertes, ouverts à tous, élèves ou non.") + f'''
+<section class="sec where">
+  <div class="wrap">
+    <ol class="where-list where-4">
+      <li class="rv-up"><span class="step-n">01</span><h2 class="t-h2">Soirées</h2><p>Soirées West Coast Swing et Lindy Hop, souvent précédées d'une initiation pour les débutants.</p></li>
+      <li class="rv-up"><span class="step-n">02</span><h2 class="t-h2">Stages &amp; workshops</h2><p>Des ateliers thématiques avec nos profs ou des invités, pour progresser sur un week-end.</p></li>
+      <li class="rv-up"><span class="step-n">03</span><h2 class="t-h2">Portes ouvertes</h2><p>Chaque mois de septembre : cours d'essai gratuits dans toutes les danses pour choisir la vôtre.</p></li>
+      <li class="rv-up"><span class="step-n">04</span><h2 class="t-h2">Compétitions</h2><p>Nos profs et élèves représentent l'école dans les compétitions de West Coast Swing.</p></li>
+    </ol>
+    <div class="ev-cta">
+      <p>Les prochaines dates sont annoncées sur notre Instagram et dans l'espace d'inscription.</p>
+      <a class="btn btn-blue" href="https://app.dansemanager.fr/espace/origin-swing" target="_blank" rel="noopener">Voir les prochaines dates</a>
+      <a class="btn btn-line" href="https://www.instagram.com/originswing/" target="_blank" rel="noopener">Suivre sur Instagram</a>
+    </div>
+  </div>
+</section>
+''' + cta() + TAIL
+    write(p, body)
+
+def page_404():
+    body = head('Page introuvable | Origin Swing', "Cette page n'existe pas ou a changé d'adresse.", '404', '/', '') + phero(
+        'Page introuvable', 'FAUX PAS', 'ça arrive aux meilleurs', [], "Cette page n'existe pas ou a changé d'adresse. Reprenez le rythme depuis l'accueil.") + '''
+<section class="sec"><div class="wrap"><p><a class="btn btn-blue" href="/">Retour à l'accueil</a> <a class="btn btn-line" href="/cours-de-danse/">Les cours de danse</a></p></div></section>
+''' + TAIL
+    src = body.replace('{{HEADER}}', HEADER).replace('{{FOOTER}}', FOOTER)
+    for k, v in {'HDCLS': '', 'LOGO': logo(), 'LOGO_FT': logo('logo-giant'), 'EMB': EMB, 'PL': PL, 'PR': PR}.items(): src = src.replace('{{' + k + '}}', v)
+    src = src.replace('{{R}}', '/').replace('{{H}}', '/').replace(' data-soon', '')
+    open(ROOT + '404.html', 'w').write(src)
+
+if __name__ == '__main__':
+    PAGES += [('', '2026-12-18'), ('cours-de-danse/cours-west-coast-swing-saint-priest/', '2026-12-18')]
+    for k in DANCE: dance_page(k)
+    page_cours(); page_tarifs(); page_contact(); page_events()
+    def cp_filter(bl):
+        return [b for b in bl if not (b[0] == 'btn' and b[2].startswith('#'))]
+    page_simple('cours-particulier/', 'Cours particulier de West Coast Swing à Lyon | Origin Swing',
+        AUDIT['cours-particulier/']['desc'], 'Cours particulier de West Coast Swing', 'EN SOLO', 'avec ton prof',
+        'Technique, style, musicalité ou préparation de compétition : un suivi sur mesure avec nos professeurs.', SITE + 'cours-particulier/', cp_filter,
+        extra=f'''<div class="cp-book"><p>Pour réserver, contactez directement l'école en précisant le professeur et vos disponibilités.</p><p><a class="btn btn-blue" href="mailto:contact@originswing.fr?subject=Cours%20particulier">Réserver par mail</a> <a class="btn btn-line" href="tel:+33763418803">07 63 41 88 03</a></p></div>''',
+        crname='Cours particulier')
+    page_simple('location-salle/', 'Location de salle à Saint-Priest - associations, professionnels | Origin Swing',
+        AUDIT['location-salle/']['desc'], 'Location de salle à Saint-Priest', 'LOUER UNE SALLE', 'deux salles de 150 m²',
+        'Pour vos cours annuels, ateliers, entraînements ou consultations : des salles équipées son, lumière et micro, avec parking privé.', SITE + 'location-salle/',
+        lambda bl: [b for b in bl if b[1] not in ('saison. mois.', 'heure.')], crname='Location de salle')
+    def ml(bl):
+        out = []
+        for b in bl:
+            if b[0] == 'p' and 'Hébergeur' in b[1]:
+                b = ('p', '<strong>Hébergeur</strong> :<br>Cloudflare, Inc.<br>101 Townsend St, San Francisco, CA 94107, États-Unis<br>www.cloudflare.com')
+            out.append(b)
+        return out
+    page_simple('mentions-legales/', 'Mentions légales | Origin Swing', "Mentions légales du site originswing.fr, association Origin Swing à Saint-Priest.",
+        'Mentions légales', 'MENTIONS LEGALES', '', '', SITE + 'mentions-legales/', ml)
+    for p in ARTS: article(p)
+    blog_index()
+    for c in CATS: blog_index(c)
+    page_404()
+    json.dump(PAGES, open(ROOT + 'pages.json', 'w'))
+    print(len(PAGES), 'pages')

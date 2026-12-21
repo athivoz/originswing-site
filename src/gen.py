@@ -207,7 +207,7 @@ DANCE = {
    tags=['Charleston', 'Jazz steps', 'Swing', 'Blues', 'Improvisation'],
    facts=[('1', "cours tous niveaux,<br>sans partenaire"), ('1', 'heure le mercredi<br>à 20h15'), ('1', 'professeur,<br>Fred'), ('15', 'minutes de Lyon<br>Part-Dieu')],
    levels=[('coaching', 'Tous niveaux', '#1D54A0', '#F8EFDA', "Explore l'énergie du swing en solo ! Apprends à bouger librement, à développer ton style et à vibrer au rythme du jazz, quels que soient ton niveau et ton expérience.", "Aucune expérience nécessaire : motivation, curiosité et envie de bouger suffisent", 'Mercredi 20h15 · Fred')],
-   team=['fred'], team_t='UN PROF',
+   team=['fred'], team_t='UN PROF', team_s='passionné et compétiteur',
    faq=[("Faut-il un partenaire pour le Solo Jazz ?", "Non, c'est tout l'intérêt : le Solo Jazz se danse seul·e, en ligne ou en cercle, et s'intègre ensuite dans les danses à deux."),
         ("Le Solo Jazz est-il ouvert aux débutants ?", "Oui, le cours du mercredi à 20h15 est tous niveaux, aucune expérience n'est nécessaire."),
         ("Le Solo Jazz aide-t-il pour le Lindy Hop ?", "Beaucoup : musicalité, jeu de jambes, style et équilibre progressent très vite, et se retrouvent dans le Lindy Hop et le Boogie."),
@@ -331,7 +331,7 @@ def dance_page(k):
     <header class="sec-hd">
       {{{{LAB:Les professeurs}}}}
       <h2 class="t-title rv">{d['team_t']}</h2>
-      <p class="t-sub rv">passionnés et compétiteurs</p>
+      <p class="t-sub rv">{d.get('team_s', 'passionnés et compétiteurs')}</p>
     </header>
     <ul class="team-grid team-grid-3">
 {team(d['team'])}

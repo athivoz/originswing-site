@@ -730,3 +730,20 @@ body:has(#hd.hide) .art-side{top:24px}
 .mnav-h{margin-top:18px}
 .mnav-h:first-child{margin-top:6px}
 @media(max-width:1180px){.nav{display:none}.burger{display:inline-flex}}
+/* v22 : hero des pages cours lisible sur mobile + profs plus visibles */
+@media(max-width:700px){
+.hero-page{height:auto;min-height:0;display:block;background:var(--blue)}
+.hero-page .hero-media{position:relative;inset:auto;height:56svh;min-height:340px;overflow:hidden}
+.hero-page .hero-media::after{background:linear-gradient(180deg,rgba(17,42,82,.5) 0%,rgba(17,42,82,0) 30%,rgba(17,42,82,0) 70%,var(--blue) 100%)}
+.hero-page .hero-txt{padding:4px var(--pad) 40px}
+.hero-page .crumbs{display:none}
+.hero-page .hero-kicker{font-size:12px;margin-bottom:10px;opacity:.85}
+.hero-page .hero-lead{font-size:16px;line-height:22px}
+}
+@media(max-width:700px){
+.team-grid,.team-grid-3{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}
+.prof-img{aspect-ratio:1/1;padding:10px 6px 0;align-items:flex-start}
+.prof-img img{max-height:none;height:150%;width:auto;max-width:none}
+.prof-n{font-size:24px;margin-top:10px}
+.team-grid:has(> .prof:only-child){grid-template-columns:minmax(0,1fr);max-width:260px;margin:0 auto}
+}

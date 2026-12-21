@@ -172,7 +172,18 @@ if (ft) {
 if (!ok || reduce) { $('#intro')?.classList.add('done'); document.documentElement.classList.add('shown'); return; }
 
 /* intro : l'emblème, ses danseurs, puis la vidéo s'ouvre */
-const intro = $('#intro');
+let intro = $('#intro');
+const HASH = location.hash.length > 1 && (() => { try { return $(decodeURIComponent(location.hash)); } catch (e) { return null; } })();
+if (intro && HASH) {
+  intro.classList.add('done', 'see'); intro = null;
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  const land = () => {
+    const y = HASH.getBoundingClientRect().top + scrollY - 80;
+    if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo(0, y);
+    ScrollTrigger.refresh();
+  };
+  land(); requestAnimationFrame(land); addEventListener('load', () => setTimeout(land, 50), { once: true });
+}
 if (!intro) {
   /* on attend les polices (max 0,7 s) pour éviter le saut de texte */
   const start = () => {
@@ -231,7 +242,8 @@ if ($('.lvl')) gsap.from('.lvl-logo', { rotate: -12, scale: .7, opacity: 0, stag
 if ($('#planDays')) ScrollTrigger.create({ trigger: '#planDays', start: 'top 85%', once: true, onEnter: () => gsap.from('#planDays .course', { y: 16, opacity: 0, stagger: .035, duration: .6, ease: 'power3.out' }) });
 
 /* équipe : les autocollants arrivent un par un */
-$$('.team-grid').forEach(g => gsap.from($$('.prof', g), { y: 36, opacity: 0, stagger: .06, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: g, start: 'top 88%', once: true } }));
+$$('.team-grid').forEach(g => gsap.from($$('.prof', g), { y: 80, rotate: i => (i % 2 ? 6 : -6), opacity: 0, stagger: .07, duration: 1.1, ease: 'back.out(1.4)', scrollTrigger: { trigger: g, start: 'top 85%', once: true } }));
+$$('.prof-img img').forEach((im, i) => gsap.to(im, { y: -8, rotate: i % 2 ? 1.5 : -1.5, duration: 2 + (i % 3) * .4, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: i * .2 }));
 
 /* vie du club : grille simple, sans détournement du scroll */
 if ($('.story')) gsap.from('.story', { y: 60, opacity: 0, stagger: .06, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.stories', start: 'top 90%' } });

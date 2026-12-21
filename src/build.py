@@ -65,9 +65,10 @@ TEAM = [
  ('camille', 'Camille', 'West Coast Swing'), ('vincent', 'Vincent', 'West Coast Swing'),
  ('alexandra', 'Alexandra', 'Lindy Hop, Boogie, Solo Jazz'), ('fred', 'Fred', 'Lindy Hop, Boogie, Solo Jazz'),
 ]
+SZ = {'alex':(259,700),'alexandra':(373,700),'allan':(444,700),'camille':(416,700),'dianeva':(378,700),'fred':(374,700),'teddy':(520,615),'vincent':(470,700)}
 def team(only=None):
     T = [t for t in TEAM if not only or t[0] in only]
-    return '\n'.join(f'''<li class="prof"><div class="prof-img"><img src="{{{{R}}}}img/team-{k}.webp?v=2" alt="Caricature de {n}" loading="lazy"></div><p class="prof-n">{n}</p><p class="prof-d">{d}</p></li>''' for k, n, d in T)
+    return '\n'.join(f'''<li class="prof"><div class="prof-img"><img src="{{{{R}}}}img/team-{k}.webp?v=2" alt="Caricature de {n}" width="{SZ[k][0]}" height="{SZ[k][1]}"></div><p class="prof-n">{n}</p><p class="prof-d">{d}</p></li>''' for k, n, d in T)
 
 def frieze():
     poses = ''.join(f'<img src="{{{{R}}}}img/pose{i}.webp" alt="" loading="lazy">' for i in range(1, 16))

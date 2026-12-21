@@ -749,3 +749,8 @@ body:has(#hd.hide) .art-side{top:24px}
 }
 /* v23 : vie du club en grille (plus de scroll horizontal forcé) */
 @media(min-width:861px){.stories{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:auto;max-width:var(--max);margin:0 auto;gap:22px 16px}.story{width:auto}}
+
+/* v24 : pas de flash au chargement */
+.js .hero-page .hero-txt{opacity:0;animation:os-show 0s 2.5s forwards}
+.js.shown .hero-page .hero-txt{animation:none}
+@keyframes os-show{to{opacity:1}}

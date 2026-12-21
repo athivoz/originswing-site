@@ -169,14 +169,21 @@ if (ft) {
 }
 
 /* ---------- animations ---------- */
-if (!ok || reduce) { $('#intro')?.classList.add('done'); return; }
+if (!ok || reduce) { $('#intro')?.classList.add('done'); document.documentElement.classList.add('shown'); return; }
 
 /* intro : l'emblème, ses danseurs, puis la vidéo s'ouvre */
 const intro = $('#intro');
 if (!intro) {
-  gsap.from('.hero-title .ln>span', { yPercent: 110, duration: 1.1, ease: 'expo.out', delay: .1 });
-  gsap.from('.crumbs, .hero-kicker, .hero-sub, .hero-lead, .hero-cta', { y: 22, opacity: 0, stagger: .07, duration: .9, ease: 'expo.out', delay: .25 });
-  gsap.fromTo('#heroMedia', { clipPath: 'inset(8% 8% 8% 8% round 40px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 1.4, ease: 'expo.inOut' });
+  /* on attend les polices (max 0,7 s) pour éviter le saut de texte */
+  const start = () => {
+    if (start.done) return; start.done = 1;
+    gsap.set('.hero-page .hero-txt', { opacity: 1 }); document.documentElement.classList.add('shown');
+    if ($('.hero-title')) {
+      gsap.from('.hero-title .ln>span', { yPercent: 110, duration: 1, ease: 'expo.out' });
+      gsap.from('.hero-kicker, .hero-sub, .hero-lead, .hero-cta', { y: 18, opacity: 0, stagger: .06, duration: .8, ease: 'power3.out', delay: .12 });
+    }
+  };
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(start); setTimeout(start, 700);
 } else {
 document.documentElement.style.overflow = 'hidden';
 const tl = gsap.timeline({ defaults: { ease: 'expo.inOut' }, onComplete: () => { intro.classList.add('done'); document.documentElement.style.overflow = ''; } });
@@ -224,8 +231,7 @@ if ($('.lvl')) gsap.from('.lvl-logo', { rotate: -12, scale: .7, opacity: 0, stag
 if ($('#planDays')) ScrollTrigger.create({ trigger: '#planDays', start: 'top 85%', once: true, onEnter: () => gsap.from('#planDays .course', { y: 16, opacity: 0, stagger: .035, duration: .6, ease: 'power3.out' }) });
 
 /* équipe : les autocollants arrivent un par un */
-if ($('.prof')) gsap.from('.prof', { y: 80, rotate: i => (i % 2 ? 6 : -6), opacity: 0, stagger: .07, duration: 1.1, ease: 'back.out(1.4)', scrollTrigger: { trigger: '.team-grid', start: 'top 85%' } });
-$$('.prof-img img').forEach((im, i) => gsap.to(im, { y: -8, rotate: i % 2 ? 1.5 : -1.5, duration: 2 + (i % 3) * .4, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: i * .2 }));
+$$('.team-grid').forEach(g => gsap.from($$('.prof', g), { y: 36, opacity: 0, stagger: .06, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: g, start: 'top 88%', once: true } }));
 
 /* vie du club : grille simple, sans détournement du scroll */
 if ($('.story')) gsap.from('.story', { y: 60, opacity: 0, stagger: .06, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.stories', start: 'top 90%' } });

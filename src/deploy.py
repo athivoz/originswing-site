@@ -19,7 +19,7 @@ def polish(h, rel):
     h = h.replace('</head>', head + '</head>', 1)
     def lazy(m):
         tag = m.group(0)
-        if 'loading=' in tag or re.search(r'logo|embleme|pose\d', tag):
+        if 'loading=' in tag or re.search(r'logo|embleme|pose\d|team-', tag):
             return tag
         return tag.replace('<img ', '<img loading="lazy" decoding="async" ', 1)
     h = re.sub(r'<img [^>]*>', lazy, h)
@@ -44,6 +44,7 @@ for dp, dn, fn in os.walk(SRC):
             h = h.replace(' data-soon', '')
             h = re.sub(r'href="((?:\.\./)*)index\.html', lambda m: 'href="' + (m.group(1) or './'), h)
             h = polish(h, rel)
+            h = h.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<script>document.documentElement.classList.add("js")</script>\n<link rel="preload" href="/fonts/titre-bold.woff2" as="font" type="font/woff2" crossorigin>\n<link rel="preload" href="/fonts/script.woff2" as="font" type="font/woff2" crossorigin>', 1)
             open(d, 'w').write(h)
         else:
             shutil.copy2(s, d)

@@ -10,7 +10,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 let lenis = null;
 if (ok && !reduce && typeof Lenis !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
-  lenis = new Lenis({ lerp: .11 });
+  lenis = new Lenis({ lerp: .16, wheelMultiplier: 1.1, prevent: n => n.closest && n.closest('.cmp-wrap,.mnav,.subnav,.dd,[data-lenis-prevent]') });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add(t => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -227,12 +227,7 @@ if ($('#planDays')) ScrollTrigger.create({ trigger: '#planDays', start: 'top 85%
 if ($('.prof')) gsap.from('.prof', { y: 80, rotate: i => (i % 2 ? 6 : -6), opacity: 0, stagger: .07, duration: 1.1, ease: 'back.out(1.4)', scrollTrigger: { trigger: '.team-grid', start: 'top 85%' } });
 $$('.prof-img img').forEach((im, i) => gsap.to(im, { y: -8, rotate: i % 2 ? 1.5 : -1.5, duration: 2 + (i % 3) * .4, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: i * .2 }));
 
-/* vie du club : défilement horizontal des vidéos */
-const mm = gsap.matchMedia();
-if ($('#stories')) mm.add('(min-width: 861px)', () => {
-  const st = $('#stories');
-  gsap.to(st, { x: () => -(st.scrollWidth - innerWidth), ease: 'none', scrollTrigger: { trigger: '.life', start: 'top top', end: () => '+=' + (st.scrollWidth - innerWidth), pin: true, scrub: .6, invalidateOnRefresh: true, anticipatePin: 1 } });
-});
+/* vie du club : grille simple, sans détournement du scroll */
 if ($('.story')) gsap.from('.story', { y: 60, opacity: 0, stagger: .06, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.stories', start: 'top 90%' } });
 
 /* vestiaire : parallaxe */

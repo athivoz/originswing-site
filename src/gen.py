@@ -221,7 +221,7 @@ DANCE['boogie']['levels'] = DANCE['lindy']['levels']
 
 ADS = {'wcs': ['ad-wcs', 'ad-wcs2'], 'lindy': ['ad-lindy'], 'boogie': ['ad-lindy'], 'solo': ['ad-lindy'], 'all': ['ad-wcs', 'ad-wcs2', 'ad-lindy']}
 def ad_vid(v, cls=''):
-    return (f'<figure class="adv{cls}"><video data-src="{{{{R}}}}media/{v}.mp4" poster="{{{{R}}}}media/{v}.jpg" muted loop playsinline preload="none"></video>'
+    return (f'<figure class="adv{cls}"><video data-src="{{{{R}}}}media/{v}.mp4?v=5" poster="{{{{R}}}}media/{v}.jpg?v=5" muted loop playsinline preload="none"></video>'
             f'<button type="button" class="adv-snd" aria-pressed="false" aria-label="Activer le son"><i></i><span>Son</span></button></figure>')
 def ad_section(k, title='EN VIDEO', sub="l'ambiance des cours"):
     vids = ADS.get(k, [])
@@ -272,7 +272,7 @@ def dance_page(k):
     body = head(d['title'], d['desc'], d['path'], '', ldj, url.replace(d['path'], '') + f"media/{d['video']}.jpg", 'page-dance') + f'''
 <section class="hero hero-page" id="top">
   <div class="hero-media" id="heroMedia">
-    <video src="{{{{R}}}}media/{d['video']}.mp4?v=4" poster="{{{{R}}}}media/{d['video']}.jpg?v=4" autoplay muted loop playsinline></video>
+    <video src="{{{{R}}}}media/{d['video'].replace('d-','h-')}.mp4?v=5" poster="{{{{R}}}}media/{d['video'].replace('d-','h-')}.jpg?v=5" autoplay muted loop playsinline></video>
   </div>
   <div class="hero-txt">
     {crumbs(cr)}
@@ -779,7 +779,7 @@ def agenda():
         v = VIDS[i % len(VIDS)]
         hid = '' if i == 0 else ' hidden'
         feats.append(f'''<article class="evf" data-date="{iso}" data-h="{h}"{hid}>
-  <div class="evf-media"><video src="{{{{R}}}}media/{v}.mp4" poster="{{{{R}}}}media/{v}.jpg" autoplay muted loop playsinline aria-hidden="true"></video><span class="evf-badge"><b>{d.day:02d}</b>{MO[d.month - 1]}</span></div>
+  <div class="evf-media"><video src="{{{{R}}}}media/{v}.mp4?v=5" poster="{{{{R}}}}media/{v}.jpg?v=5" autoplay muted loop playsinline aria-hidden="true"></video><span class="evf-badge"><b>{d.day:02d}</b>{MO[d.month - 1]}</span></div>
   <div class="evf-body">
     <p class="evf-lab">{{{{PL}}}}<span>Prochaine soirée</span>{{{{PR}}}}</p>
     <p class="evf-when" data-when>{jour}</p>
@@ -797,12 +797,12 @@ def agenda():
         bg, fg = DUOS[i % len(DUOS)]
         cards.append(f'''<li class="evc rv-up" data-date="{iso}" style="--bg:{bg};--fg:{fg}"{' hidden' if i == 0 else ''}>
   <a href="{url}" target="_blank" rel="noopener">
-    <div class="evc-img"><img src="{{{{R}}}}media/{v}.jpg" alt="Soirée West Coast Swing chez Origin Swing" loading="lazy"><span class="evc-date"><b>{d.day:02d}</b>{MO[d.month - 1]}<small>{d.year}</small></span></div>
+    <div class="evc-img"><img src="{{{{R}}}}media/{v}.jpg?v=5" alt="Soirée West Coast Swing chez Origin Swing" loading="lazy"><span class="evc-date"><b>{d.day:02d}</b>{MO[d.month - 1]}<small>{d.year}</small></span></div>
     <div class="evc-body"><p class="evc-day">{JOURS[d.weekday()].capitalize()} · {heure}</p><h3 class="evc-t">SOIREE WEST COAST SWING</h3><p class="evc-meta">5 € · Saint-Priest</p><span class="evc-go">Détails <i>→</i></span></div>
   </a>
 </li>''')
         evs.append({"@type": "DanceEvent", "name": "Soirée West Coast Swing Origin Swing", "startDate": iso + ('T' + h.replace('h', ':') if h else ''), "eventStatus": "https://schema.org/EventScheduled", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
-                    "image": f"https://originswing.fr/media/{v}.jpg",
+                    "image": f"https://originswing.fr/media/{v}.jpg?v=5",
                     "location": {"@type": "Place", "name": "Origin Swing", "address": {"@type": "PostalAddress", "streetAddress": "4 rue des Alouettes", "postalCode": "69800", "addressLocality": "Saint-Priest", "addressCountry": "FR"}},
                     "offers": {"@type": "Offer", "price": "5", "priceCurrency": "EUR", "url": url}, "organizer": {"@id": "https://originswing.fr/#ecole"}, "url": url})
     html_ = f'''<section class="sec agenda" id="agenda">

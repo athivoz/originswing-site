@@ -754,3 +754,11 @@ body:has(#hd.hide) .art-side{top:24px}
 .js .hero-page .hero-txt{opacity:0;animation:os-show 0s 2.5s forwards}
 .js.shown .hero-page .hero-txt{animation:none}
 @keyframes os-show{to{opacity:1}}
+
+/* v25 : cartes contact + retours à la ligne */
+.ccard{position:relative}
+.ccard .step-n{position:static;font-size:30px;opacity:.35;margin-bottom:-4px}
+.ccard:hover .step-n{opacity:.6}
+h1,h2,h3,.t-title,.t-sub,.t-h2,.phero-lead,.sec-lead{text-wrap:balance}
+p,li,dd,small{text-wrap:pretty}
+.nw{white-space:nowrap}

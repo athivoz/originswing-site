@@ -716,7 +716,7 @@ def page_contact():
   <div class="wrap form-wrap">
     <div class="form-intro rv-up">
       {{{{LAB:Formulaire}}}}
-      <h2 class="t-title">ECRIVEZ-NOUS</h2>
+      <h2 class="t-title">UN MESSAGE&nbsp;?</h2>
       <p class="t-sub">on vous répond vite</p>
       <p class="form-lead">Choisissez le sujet de votre demande, on vous répond par mail sous 48 h, souvent bien plus vite.</p>
       <ul class="form-points"><li>Cours d'essai et inscriptions</li><li>Cours particuliers sur rendez-vous</li><li>Location de salle pour vos répétitions ou événements</li></ul>

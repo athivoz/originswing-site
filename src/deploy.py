@@ -33,6 +33,22 @@ def polish(h, rel):
     return h
 
 if os.path.exists(DST): shutil.rmtree(DST)
+
+NB_WORDS = ['69800 Saint-Priest', 'Saint-Priest', 'Part-Dieu', 'Hôtel-Dieu', '07 63 41 88 03']
+def nobreak(h):
+    i = h.find('<body')
+    if i < 0: return h
+    head, body = h[:i], h[i:]
+    parts = re.split(r'(<script\b.*?</script>|<style\b.*?</style>)', body, flags=re.S)
+    def txt(m):
+        t = m.group(1)
+        for w in NB_WORDS:
+            t = t.replace(w, '<span class="nw">' + w + '</span>')
+        return '>' + t + '<'
+    for k in range(0, len(parts), 2):
+        parts[k] = re.sub(r'>([^<>]+)<', txt, parts[k])
+    return head + ''.join(parts)
+
 for dp, dn, fn in os.walk(SRC):
     dn[:] = [d for d in dn if not d.startswith('.') and d != '__pycache__']
     for f in fn:
@@ -44,6 +60,7 @@ for dp, dn, fn in os.walk(SRC):
             h = h.replace(' data-soon', '')
             h = re.sub(r'href="((?:\.\./)*)index\.html', lambda m: 'href="' + (m.group(1) or './'), h)
             h = polish(h, rel)
+            h = nobreak(h)
             h = h.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<script>document.documentElement.classList.add("js")</script>\n<link rel="preload" href="/fonts/titre-bold.woff2" as="font" type="font/woff2" crossorigin>\n<link rel="preload" href="/fonts/script.woff2" as="font" type="font/woff2" crossorigin>', 1)
             open(d, 'w').write(h)
         else:

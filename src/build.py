@@ -44,7 +44,7 @@ LEVELS = [
  ('intermediaire', 'Intermédiaire', '#DBF0DF', '#183229', "On consolide les bases et on stabilise la technique.", '1 à 2 ans de cours'),
  ('avance', 'Inter / Avancé', '#F6D0AC', '#5E1B2C', "Mouvements complexes, style personnel, répertoire élargi.", '2 à 3 ans de pratique'),
  ('expert', 'Avancé', '#FF8D4E', '#66341D', "Technique avancée, précision et transitions, jusqu'à la compétition.", '4 à 5 ans · validation des profs'),
- ('coaching', 'Perfectionnement', '#F8F3ED', '#524A47', "Modules thématiques : technique, musicalité, footworks.", '5 ans et plus · validation des profs'),
+ ('coaching', 'Perfectionnement', '#F8F3ED', '#524A47', "Pour celles et ceux qui veulent approfondir leur technique : modules thématiques, musicalité, footworks.", 'À partir de 3 ans de WCS · validation des profs'),
 ]
 def levels(extra=None):
     out = []

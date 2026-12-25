@@ -263,6 +263,8 @@ gsap.from('.cta-txt > *', { y: 40, opacity: 0, stagger: .1, duration: 1.1, ease:
 if ($('.ft')) gsap.from('.ft-ask > *, .ft-nav > div', { y: 24, opacity: 0, duration: .9, stagger: .07, ease: 'power3.out', scrollTrigger: { trigger: '.ft', start: 'top 85%' } });
 
 addEventListener('load', () => ScrollTrigger.refresh());
+// Le module newsletter arrive après la page et change sa hauteur : les animations situées dessous se recalent.
+if ($('.nl') && window.ResizeObserver) { let t; new ResizeObserver(() => { clearTimeout(t); t = setTimeout(() => ScrollTrigger.refresh(), 150); }).observe($('.nl')); }
 })();
 
 /* ---------- page Cours : sous-navigation active au scroll ---------- */

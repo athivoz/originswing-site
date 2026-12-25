@@ -130,6 +130,14 @@ def phero(h1, lao, sub, cr, lead=''):
 </section>
 '''
 
+NEWSLETTER = '''<!-- NEWSLETTER (module dansemanager : style et textes se règlent dans Marketing > Contacts > Formulaire d’abonnement) -->
+<section class="nl" id="newsletter">
+  <div class="wrap"><div data-newsletter="origin-swing"></div></div>
+</section>
+<script async src="https://app.dansemanager.fr/module.js"></script>
+
+'''
+
 def cta(lead='Inscriptions aux cours de danse swing à Saint-Priest, saison 2026-2027.'):
     return f'''<section class="cta" id="cta">
   <div class="cta-emb">{EMB}</div>
@@ -567,7 +575,7 @@ def blog_index(cat=None):
     </ul>
   </div>
 </section>
-''' + cta() + TAIL
+''' + ('' if cat else NEWSLETTER) + cta() + TAIL
     write(path, body)
 
 # ---------- pages de contenu ----------
@@ -831,7 +839,7 @@ def page_events():
     body = head('Soirées et stages de danse swing à Lyon | Origin Swing', "Soirées West Coast Swing et Lindy Hop, stages, workshops et portes ouvertes à Saint-Priest, près de Lyon : l'agenda des événements Origin Swing.", p, '', ldj) + phero(
         'Soirées et stages de danse swing', 'ON DANSE', 'en soirée', [('Soirées & stages', '')], "Après les cours, on danse. Plusieurs fois par an, Origin Swing organise des soirées, des stages et des portes ouvertes, ouverts à tous, élèves ou non.") + f'''
 {ag}
-<section class="sec where">
+{NEWSLETTER}<section class="sec where">
   <div class="wrap">
     <ol class="where-list where-4">
       <li class="rv-up"><span class="step-n">01</span><h2 class="t-h2">Soirées</h2><p>Soirées West Coast Swing et Lindy Hop, souvent précédées d'une initiation pour les débutants.</p></li>

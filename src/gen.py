@@ -771,7 +771,9 @@ def page_contact():
 ''' + TAIL
     write(p, body)
 
-SOIREES = [('2026-12-18', '21h00'), ('2027-02-05', ''), ('2027-03-13', ''), ('2027-05-22', '')]
+# Une date qui n'est pas une soirée ordinaire : son titre, son nom pour les moteurs de recherche. Pas de prix annoncé.
+SPECIALES = {'2027-03-13': ('INTENSIF WCS + SOIREE 100 % WCS', 'Intensif WCS et soirée 100 % WCS Origin Swing')}
+SOIREES = [('2026-12-18', '21h00'), ('2027-02-05', '21h00'), ('2027-03-13', ''), ('2027-05-22', '')]
 JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
 def agenda():
     import datetime
@@ -784,6 +786,8 @@ def agenda():
         url = f'https://swinglyon.fr/soirees/origin-swing-{iso}/'
         jour = f"{JOURS[d.weekday()].capitalize()} {d.day} {MONTHS[d.month - 1]} {d.year}"
         heure = 'dès ' + h if h else 'horaire à venir'
+        titre, nom = SPECIALES.get(iso, ('SOIREE WEST COAST SWING', 'Soirée West Coast Swing Origin Swing'))
+        payant = iso not in SPECIALES
         v = VIDS[i % len(VIDS)]
         hid = '' if i == 0 else ' hidden'
         feats.append(f'''<article class="evf" data-date="{iso}" data-h="{h}"{hid}>
@@ -791,12 +795,12 @@ def agenda():
   <div class="evf-body">
     <p class="evf-lab">{{{{PL}}}}<span>Prochaine soirée</span>{{{{PR}}}}</p>
     <p class="evf-when" data-when>{jour}</p>
-    <h3 class="evf-t">SOIREE WEST COAST SWING</h3>
+    <h3 class="evf-t">{titre}</h3>
     <p class="evf-sub">on danse jusqu'au bout de la nuit</p>
     <dl class="evf-info">
       <div><dt>Date</dt><dd>{jour}</dd></div>
       <div><dt>Horaire</dt><dd>{heure}</dd></div>
-      <div><dt>Entrée</dt><dd>5 €, ouvert à tous</dd></div>
+      <div><dt>Entrée</dt><dd>{'5 €, ' if payant else ''}ouvert à tous</dd></div>
       <div><dt>Lieu</dt><dd>4 rue des Alouettes, Saint-Priest</dd></div>
     </dl>
     <div class="evf-cta"><a class="btn btn-beige" href="{url}" target="_blank" rel="noopener">Voir la soirée <i>→</i></a><button class="btn btn-line-beige" type="button" data-ics>+ Ajouter à mon agenda</button></div>
@@ -805,14 +809,14 @@ def agenda():
         bg, fg = DUOS[i % len(DUOS)]
         cards.append(f'''<li class="evc rv-up" data-date="{iso}" style="--bg:{bg};--fg:{fg}"{' hidden' if i == 0 else ''}>
   <a href="{url}" target="_blank" rel="noopener">
-    <div class="evc-img"><img src="{{{{R}}}}media/{v}.jpg?v=5" alt="Soirée West Coast Swing chez Origin Swing" loading="lazy"><span class="evc-date"><b>{d.day:02d}</b>{MO[d.month - 1]}<small>{d.year}</small></span></div>
-    <div class="evc-body"><p class="evc-day">{JOURS[d.weekday()].capitalize()} · {heure}</p><h3 class="evc-t">SOIREE WEST COAST SWING</h3><p class="evc-meta">5 € · Saint-Priest</p><span class="evc-go">Détails <i>→</i></span></div>
+    <div class="evc-img"><img src="{{{{R}}}}media/{v}.jpg?v=5" alt="{'Soirée' if payant else 'Danse'} West Coast Swing chez Origin Swing" loading="lazy"><span class="evc-date"><b>{d.day:02d}</b>{MO[d.month - 1]}<small>{d.year}</small></span></div>
+    <div class="evc-body"><p class="evc-day">{JOURS[d.weekday()].capitalize()} · {heure}</p><h3 class="evc-t">{titre}</h3><p class="evc-meta">{'5 € · ' if payant else ''}Saint-Priest</p><span class="evc-go">Détails <i>→</i></span></div>
   </a>
 </li>''')
-        evs.append({"@type": "DanceEvent", "name": "Soirée West Coast Swing Origin Swing", "startDate": iso + ('T' + h.replace('h', ':') if h else ''), "eventStatus": "https://schema.org/EventScheduled", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+        evs.append({"@type": "DanceEvent", "name": nom, "startDate": iso + ('T' + h.replace('h', ':') if h else ''), "eventStatus": "https://schema.org/EventScheduled", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
                     "image": f"https://originswing.fr/media/{v}.jpg?v=5",
                     "location": {"@type": "Place", "name": "Origin Swing", "address": {"@type": "PostalAddress", "streetAddress": "4 rue des Alouettes", "postalCode": "69800", "addressLocality": "Saint-Priest", "addressCountry": "FR"}},
-                    "offers": {"@type": "Offer", "price": "5", "priceCurrency": "EUR", "url": url}, "organizer": {"@id": "https://originswing.fr/#ecole"}, "url": url})
+                    **({"offers": {"@type": "Offer", "price": "5", "priceCurrency": "EUR", "url": url}} if payant else {}), "organizer": {"@id": "https://originswing.fr/#ecole"}, "url": url})
     html_ = f'''<section class="sec agenda" id="agenda">
   <div class="wrap">
     <header class="sec-hd sec-hd-row">

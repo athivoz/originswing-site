@@ -138,6 +138,9 @@ NEWSLETTER = '''<!-- NEWSLETTER (module dansemanager : style et textes se règle
 
 '''
 
+# Articles qui portent le formulaire (les autres : seulement la liste du blog)
+NEWSLETTER_ARTICLES = {'debuter-la-danse-swing/premier-cours-danse-swing-a-quoi-s-attendre/'}
+
 def cta(lead='Inscriptions aux cours de danse swing à Saint-Priest, saison 2026-2027.'):
     return f'''<section class="cta" id="cta">
   <div class="cta-emb">{EMB}</div>
@@ -534,7 +537,7 @@ def article(p):
     </article>
   </div>
 </section>
-<section class="sec related">
+{NEWSLETTER if p in NEWSLETTER_ARTICLES else ''}<section class="sec related">
   <div class="wrap">
     <header class="sec-hd">{{{{LAB:À lire aussi}}}}<h2 class="t-title">CONTINUE</h2><p class="t-sub">l'exploration du swing</p></header>
     <ul class="pcards">
@@ -674,7 +677,7 @@ def page_cours():
     <div class="faq">{faq}</div>
   </div>
 </section>
-''' + cta() + TAIL
+''' + NEWSLETTER + cta() + TAIL
     write(p, body)
 
 def page_tarifs():
@@ -698,7 +701,7 @@ def page_tarifs():
     <p class="price-more">Envie d'un suivi personnalisé ? Découvrez les <a href="{{{{R}}}}cours-particulier/">cours particuliers</a>.</p>
   </div>
 </section>
-''' + cta() + TAIL
+''' + NEWSLETTER + cta() + TAIL
     write(p, body)
 
 def page_simple(p, title, desc, h1, lao, sub, lead, src_url, filt=None, extra='', crname=None):
@@ -1000,6 +1003,8 @@ if __name__ == '__main__':
         extra=f'''<div class="cp-book"><p>Pour réserver, contactez directement l'école en précisant le professeur et vos disponibilités.</p><p><a class="btn btn-blue" href="{{{{R}}}}contact/?demande=particulier#formulaire">Demander un cours</a> <a class="btn btn-line" href="tel:+33763418803">07 63 41 88 03</a></p></div>''',
         crname='Cours particulier')
     page_salle()
+    # ⚠️ 27/12/2026 : la section 5 (outils utilisés, newsletter, suppression des données) a été corrigée directement dans
+    # public/mentions-legales/index.html. La source WordPress d'origine dit encore Hubspot : ne pas régénérer cette page sans reprendre ce texte.
     def ml(bl):
         out = []
         for b in bl:

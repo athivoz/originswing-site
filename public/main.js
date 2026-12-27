@@ -381,3 +381,35 @@ if ($('.nl') && window.ResizeObserver) { let t; new ResizeObserver(() => { clear
     btn.disabled=false; btn.innerHTML=old;
   });
 })();
+
+/* ---------- newsletter : les parenthèses s'ouvrent sur la soirée ---------- */
+(() => {
+const s = document.querySelector('.nl'); if (!s) return;
+const auj = new Date();
+s.querySelectorAll('[data-jour]').forEach(l => { const [a, m, j] = l.dataset.jour.split('-'); if (new Date(a, m - 1, +j + 1) <= auj) l.hidden = true; });
+const dates = s.querySelector('.nl-dates'); if (dates && !dates.querySelector('li:not([hidden])')) dates.hidden = true;
+const calme = matchMedia('(prefers-reduced-motion:reduce)').matches; if (calme) return;
+const sc = s.querySelector('.nl-scene'), vids = [...s.querySelectorAll('video')], grand = matchMedia('(min-width:861px)'), haute = matchMedia('(min-height:640px)');
+const b = x => Math.min(1, Math.max(0, x)), doux = x => x * x * (3 - 2 * x), mix = (a, z, k) => a + (z - a) * k;
+s.classList.add('nl-anime');
+let q = 0;
+const pose = () => {
+  q = 0;
+  const r = s.getBoundingClientRect(), vh = innerHeight; if (r.top > vh * 1.5 || r.bottom < -vh * .5) return;
+  const w = sc.clientWidth, h = sc.clientHeight, fixe = grand.matches && haute.matches && s.classList.contains('nl-longue');
+  let k = fixe ? (vh * .25 - r.top) / (r.height - vh + vh * .25) : (vh * .42 - r.top) / (vh * .42);
+  if (s.contains(document.activeElement)) k = 1; // on écrit dedans : tout reste ouvert
+  k = b(k);
+  const p = doux(b(k / .62)), t = b((k - .4) / .45), g = grand.matches;
+  const haut = g ? Math.min(h * .62, 560) : Math.min(h * .5, w * .78), rx = haut * .36, ry = haut * .47, loin = Math.hypot(w, h) * .75;
+  const hp = mix(haut, g ? h * .86 : Math.min(h * .74, 560), p), lp = hp * .5;
+  const ec = Math.min(mix(rx * .8, w, p * p), w / 2 - lp - (g ? 28 : mix(6, -lp * .45, p)));
+  const S = (n, v) => s.style.setProperty(n, v);
+  S('--rx', mix(rx, loin, p * p) + 'px'); S('--ry', mix(ry, loin, p * p) + 'px'); S('--hp', hp + 'px'); S('--ec', ec + 'px'); S('--p', p); S('--t', t);
+};
+const suit = () => { if (!q) q = requestAnimationFrame(pose); };
+addEventListener('scroll', suit, { passive: true }); addEventListener('resize', suit); addEventListener('blur', () => setTimeout(suit)); s.addEventListener('focusin', suit); s.addEventListener('focusout', suit);
+if (window.ResizeObserver) new ResizeObserver(suit).observe(sc);
+new IntersectionObserver(e => vids.forEach(v => e[e.length - 1].isIntersecting && getComputedStyle(v).display !== 'none' ? v.play().catch(() => {}) : v.pause()), { rootMargin: '200px' }).observe(s);
+pose();
+})();

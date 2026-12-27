@@ -130,9 +130,37 @@ def phero(h1, lao, sub, cr, lead=''):
 </section>
 '''
 
-NEWSLETTER = '''<!-- NEWSLETTER (module dansemanager : style et textes se règlent dans Marketing > Contacts > Formulaire d’abonnement) -->
-<section class="nl" id="newsletter">
-  <div class="wrap"><div data-newsletter="origin-swing"></div></div>
+NEWSLETTER = '''<!-- NEWSLETTER (module dansemanager : style et textes du formulaire se règlent dans Marketing > Contacts > Formulaire d’abonnement).
+     « nl-longue » : l'écran reste fixe pendant l'ouverture. Dates : à tenir à jour ici ; une date passée disparaît seule. -->
+<section class="nl" id="newsletter" aria-label="S’abonner à la newsletter">
+  <div class="nl-scene">
+    <div class="nl-mur" aria-hidden="true"><div class="nl-clips"><video src="{{R}}media/v-s3.mp4?v=5" poster="{{R}}media/v-s3.jpg?v=5" muted loop playsinline preload="none"></video><video class="nl-couple" src="{{R}}media/v-s5.mp4?v=5" poster="{{R}}media/v-s5.jpg?v=5" muted loop playsinline preload="none"></video><video src="{{R}}media/v-s2.mp4?v=5" poster="{{R}}media/v-s2.jpg?v=5" muted loop playsinline preload="none"></video></div></div>
+    <svg class="nl-par nl-g" viewBox="69.8 69.8 69.7 140" aria-hidden="true"><path d="M139.5,197.9c-3.7-.7-7.1-1.9-10.2-3.8-5-3-9.2-7.2-12.6-12.5-3.4-5.3-5.9-11.6-7.6-18.9-1.7-7.3-2.6-15.3-2.6-24s.9-16.4,2.6-23.4c1.7-7.1,4.3-13.2,7.6-18.3,3.4-5.1,7.6-9.1,12.6-11.9,3.1-1.8,6.5-2.9,10.2-3.6v-11.7c-8.2.6-15.9,2.2-23.2,4.8-9.4,3.4-17.6,8.1-24.4,14.2-6.9,6.1-12.3,13.4-16.2,21.9-3.9,8.5-5.9,17.9-5.9,28.1s2,20,5.9,28.7c3.9,8.7,9.4,16.2,16.2,22.5,6.9,6.3,15,11.2,24.4,14.8,7.3,2.7,15,4.4,23.2,5v-11.8Z"/></svg>
+    <svg class="nl-par nl-d" viewBox="172.6 69.7 69.6 139.9" aria-hidden="true"><path d="M236.3,110.6c-4-8.4-9.4-15.7-16.3-21.8-6.9-6.1-15.1-10.8-24.4-14.3-7.2-2.6-14.9-4.2-23-4.8v11.8c3.6.7,7,1.8,10,3.5,5,2.8,9.2,6.8,12.6,11.9,3.4,5.1,5.9,11.2,7.7,18.3,1.8,7.1,2.6,14.9,2.6,23.4s-.9,16.7-2.6,24c-1.8,7.3-4.3,13.6-7.7,18.9-3.4,5.3-7.6,9.5-12.6,12.5-3.1,1.8-6.4,3-10,3.8v11.8c4.6-.4,9.1-1,13.4-2,6.6-1.6,12.8-3.8,18.5-6.7,5.7-2.9,10.9-6.5,15.5-10.6,4.6-4.2,8.6-8.9,11.9-14.2,3.3-5.3,5.9-11.1,7.6-17.4,1.8-6.3,2.7-13.1,2.7-20.2s-2-19.3-6-27.8Z"/></svg>
+    <div class="nl-in">
+    <h2 class="t-title">La prochaine<br>danse</h2>
+    <p class="t-sub">t’attend dans ta boîte mail</p>
+    <div class="nl-form"><div data-newsletter="origin-swing"></div></div>
+    <ul class="nl-dates"><li data-jour="2027-02-05"><b>5 février</b>Soirée West Coast Swing</li><li data-jour="2027-03-13"><b>13 mars</b>Intensif et soirée 100 % WCS</li><li data-jour="2027-05-22"><b>22 mai</b>Soirée West Coast Swing</li></ul>
+    </div>
+  </div>
+</section>
+<script async src="https://app.dansemanager.fr/module.js"></script>
+
+'''
+NEWSLETTER_LONGUE = '''<!-- NEWSLETTER (module dansemanager : style et textes du formulaire se règlent dans Marketing > Contacts > Formulaire d’abonnement).
+     « nl-longue » : l'écran reste fixe pendant l'ouverture. Dates : à tenir à jour ici ; une date passée disparaît seule. -->
+<section class="nl nl-longue" id="newsletter" aria-label="S’abonner à la newsletter">
+  <div class="nl-scene">
+    <div class="nl-mur" aria-hidden="true"><div class="nl-clips"><video src="{{R}}media/v-s3.mp4?v=5" poster="{{R}}media/v-s3.jpg?v=5" muted loop playsinline preload="none"></video><video class="nl-couple" src="{{R}}media/v-s5.mp4?v=5" poster="{{R}}media/v-s5.jpg?v=5" muted loop playsinline preload="none"></video><video src="{{R}}media/v-s2.mp4?v=5" poster="{{R}}media/v-s2.jpg?v=5" muted loop playsinline preload="none"></video></div></div>
+    <svg class="nl-par nl-g" viewBox="69.8 69.8 69.7 140" aria-hidden="true"><path d="M139.5,197.9c-3.7-.7-7.1-1.9-10.2-3.8-5-3-9.2-7.2-12.6-12.5-3.4-5.3-5.9-11.6-7.6-18.9-1.7-7.3-2.6-15.3-2.6-24s.9-16.4,2.6-23.4c1.7-7.1,4.3-13.2,7.6-18.3,3.4-5.1,7.6-9.1,12.6-11.9,3.1-1.8,6.5-2.9,10.2-3.6v-11.7c-8.2.6-15.9,2.2-23.2,4.8-9.4,3.4-17.6,8.1-24.4,14.2-6.9,6.1-12.3,13.4-16.2,21.9-3.9,8.5-5.9,17.9-5.9,28.1s2,20,5.9,28.7c3.9,8.7,9.4,16.2,16.2,22.5,6.9,6.3,15,11.2,24.4,14.8,7.3,2.7,15,4.4,23.2,5v-11.8Z"/></svg>
+    <svg class="nl-par nl-d" viewBox="172.6 69.7 69.6 139.9" aria-hidden="true"><path d="M236.3,110.6c-4-8.4-9.4-15.7-16.3-21.8-6.9-6.1-15.1-10.8-24.4-14.3-7.2-2.6-14.9-4.2-23-4.8v11.8c3.6.7,7,1.8,10,3.5,5,2.8,9.2,6.8,12.6,11.9,3.4,5.1,5.9,11.2,7.7,18.3,1.8,7.1,2.6,14.9,2.6,23.4s-.9,16.7-2.6,24c-1.8,7.3-4.3,13.6-7.7,18.9-3.4,5.3-7.6,9.5-12.6,12.5-3.1,1.8-6.4,3-10,3.8v11.8c4.6-.4,9.1-1,13.4-2,6.6-1.6,12.8-3.8,18.5-6.7,5.7-2.9,10.9-6.5,15.5-10.6,4.6-4.2,8.6-8.9,11.9-14.2,3.3-5.3,5.9-11.1,7.6-17.4,1.8-6.3,2.7-13.1,2.7-20.2s-2-19.3-6-27.8Z"/></svg>
+    <div class="nl-in">
+    <h2 class="t-title">La prochaine<br>danse</h2>
+    <p class="t-sub">t’attend dans ta boîte mail</p>
+    <div class="nl-form"><div data-newsletter="origin-swing"></div></div>
+    </div>
+  </div>
 </section>
 <script async src="https://app.dansemanager.fr/module.js"></script>
 
@@ -846,7 +874,7 @@ def page_events():
     body = head('Soirées et stages de danse swing à Lyon | Origin Swing', "Soirées West Coast Swing et Lindy Hop, stages, workshops et portes ouvertes à Saint-Priest, près de Lyon : l'agenda des événements Origin Swing.", p, '', ldj) + phero(
         'Soirées et stages de danse swing', 'ON DANSE', 'en soirée', [('Soirées & stages', '')], "Après les cours, on danse. Plusieurs fois par an, Origin Swing organise des soirées, des stages et des portes ouvertes, ouverts à tous, élèves ou non.") + f'''
 {ag}
-{NEWSLETTER}<section class="sec where">
+{NEWSLETTER_LONGUE}<section class="sec where">
   <div class="wrap">
     <ol class="where-list where-4">
       <li class="rv-up"><span class="step-n">01</span><h2 class="t-h2">Soirées</h2><p>Soirées West Coast Swing et Lindy Hop, souvent précédées d'une initiation pour les débutants.</p></li>

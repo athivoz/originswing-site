@@ -171,7 +171,8 @@ NEWSLETTER_ARTICLES = {'debuter-la-danse-swing/premier-cours-danse-swing-a-quoi-
 
 def cta(lead='Inscriptions aux cours de danse swing à Saint-Priest, saison 2026-2027.'):
     return f'''<section class="cta" id="cta">
-  <div class="cta-emb">{EMB}</div>
+  <div class="cta-carte">
+  <video class="cta-film inview" src="{{{{R}}}}media/on-danse.mp4?v=1" poster="{{{{R}}}}media/on-danse.jpg?v=1" muted loop playsinline preload="none" aria-hidden="true"></video>
   <div class="cta-txt">
     <h2 class="t-title">ON DANSE ?</h2>
     <p class="t-sub">inscriptions ouvertes</p>
@@ -180,6 +181,7 @@ def cta(lead='Inscriptions aux cours de danse swing à Saint-Priest, saison 2026
       <a class="btn btn-beige" href="{INSCR}" target="_blank" rel="noopener">Je m'inscris</a>
       <a class="btn btn-ghost" href="{{{{R}}}}contact/">Une question ?</a>
     </div>
+  </div>
   </div>
 </section>
 '''

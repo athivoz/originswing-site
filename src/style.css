@@ -245,7 +245,7 @@ ul,ol{list-style:none}
 .nl-dates{list-style:none;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:min(640px,100%);margin-top:clamp(20px,4svh,40px);border-top:1px solid rgba(248,239,218,.45)}
 .nl-dates li{padding:14px 10px 0;line-height:1.35;font-size:15px}
 .nl-dates b{display:block;font:700 26px/1.15 "Lao",serif;margin-bottom:3px}
-@media(min-width:861px) and (min-height:640px){.nl-longue.nl-anime{height:220svh}.nl-longue.nl-anime .nl-scene{position:sticky;top:0;height:100svh}}
+@media(min-width:861px) and (min-height:640px){.nl.nl-anime{height:175svh}.nl-longue.nl-anime{height:220svh}.nl.nl-anime .nl-scene{position:sticky;top:0;height:100svh;min-height:0}}
 @media(max-width:860px){
 .nl-scene{--cy:min(38svh,40%)}
 .nl-clips{grid-template-columns:minmax(0,1fr)}.nl-clips video:not(.nl-couple){display:none}
@@ -282,14 +282,17 @@ ul,ol{list-style:none}
 .faq details a{border-bottom:1px solid currentColor}
 @media(max-width:900px){.infos-in{grid-template-columns:minmax(0,1fr)}.faq-t{margin-top:0}}
 
-/* appel final */
-.cta{position:relative;background:var(--blue);color:var(--beige);min-height:90svh;display:grid;place-items:center;text-align:center;overflow:hidden;padding:120px var(--pad)}
-.cta-emb{position:absolute;width:min(92vw,1100px);left:50%;top:50%;transform:translate(-50%,-50%);color:rgba(248,239,218,.09)}
-.cta-emb .emb-pose{opacity:.5}
-.cta-txt{position:relative}
-.cta .t-title{font-size:clamp(48px,12vw,200px);white-space:nowrap}
-.cta .t-sub{font-size:clamp(34px,4.4vw,70px)}
-.cta-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:36px}
+/* appel final : une soirée de l'école (20 novembre 2026), dans un cadre arrondi */
+.cta{background:var(--beige);color:var(--beige);padding:clamp(20px,4vw,64px) var(--pad)}
+.cta-carte{position:relative;isolation:isolate;overflow:hidden;border-radius:28px;max-width:calc(var(--max) - 2*var(--pad) + 120px);margin:0 auto;min-height:min(78svh,720px);display:flex;align-items:flex-end;background:#16407c}
+.cta-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;border-radius:inherit;z-index:-2}
+.cta-carte::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(to top,rgba(14,42,88,.92),rgba(18,54,108,.62) 34%,rgba(29,84,160,.08) 72%)}
+.cta-txt{width:100%;padding:clamp(24px,4vw,56px);display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:32px;align-items:end}
+.cta .t-title,.cta .t-sub,.cta .cta-lead{grid-column:1}
+.cta .t-title{font-size:clamp(46px,9vw,140px);white-space:nowrap}
+.cta .t-sub{font-size:clamp(32px,3.9vw,62px)}
+.cta-btns{grid-column:2;grid-row:1/span 3;display:flex;flex-wrap:wrap;gap:12px}
+@media(max-width:1000px){.cta-txt{grid-template-columns:minmax(0,1fr)}.cta-btns{grid-column:1;grid-row:auto;margin-top:26px}.cta-carte{min-height:min(80svh,600px)}}
 
 /* footer */
 .ft{padding:72px 0 28px}
@@ -354,7 +357,7 @@ ul,ol{list-style:none}
 .ft-claim{max-width:380px;margin-top:22px;font-size:15px}
 .dance-links{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
 .link-soft{opacity:.8}
-.cta-lead{margin-top:18px;opacity:.85}
+.cta-lead{margin-top:16px}
 @media(max-width:1100px){.team-grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px){.split,.learn-in{grid-template-columns:minmax(0,1fr)}.where-list{grid-template-columns:minmax(0,1fr)}.where-h{margin-top:-10px}.team-grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 

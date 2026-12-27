@@ -256,7 +256,6 @@ if ($('.merch-grid')) gsap.from('.merch-grid figure', { clipPath: 'inset(100% 0 
 if ($('.infos')) gsap.from('.info-list div, .faq details', { y: 20, opacity: 0, stagger: .05, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: '.infos', start: 'top 75%' } });
 
 /* appel final : l'emblème se referme sur le texte */
-gsap.fromTo('.cta-emb', { scale: 1.6, rotate: -8 }, { scale: .9, rotate: 0, ease: 'none', scrollTrigger: { trigger: '.cta', start: 'top bottom', end: 'bottom bottom', scrub: true } });
 gsap.from('.cta-txt > *', { y: 40, opacity: 0, stagger: .1, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: '.cta', start: 'top 60%' } });
 
 /* footer : apparition douce */
@@ -396,8 +395,9 @@ let q = 0;
 const pose = () => {
   q = 0;
   const r = s.getBoundingClientRect(), vh = innerHeight; if (r.top > vh * 1.5 || r.bottom < -vh * .5) return;
-  const w = sc.clientWidth, h = sc.clientHeight, fixe = grand.matches && haute.matches && s.classList.contains('nl-longue');
-  let k = fixe ? (vh * .25 - r.top) / (r.height - vh + vh * .25) : (vh * .42 - r.top) / (vh * .42);
+  const w = sc.clientWidth, h = sc.clientHeight, fixe = grand.matches && haute.matches;
+  // rien ne s'ouvre avant que les parenthèses soient bien à l'écran ; sur ordinateur, l'écran reste fixe pendant l'ouverture
+  let k = fixe ? (vh * .02 - r.top) / ((r.height - vh) * .85) : (vh * .22 - r.top) / (vh * .36);
   if (s.contains(document.activeElement)) k = 1; // on écrit dedans : tout reste ouvert
   k = b(k);
   const p = doux(b(k / .62)), t = b((k - .4) / .45), g = grand.matches;
